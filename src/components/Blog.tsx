@@ -1,100 +1,69 @@
-import { Component, forwardRef, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { POSTS, findPost, fmtLong, fmtShort, isoDate, loadPostHtml, prefetchPost, type Post } from '../posts';
-import { TopBar } from './TopBar';
-import { SocialIcons } from './Icons';
+import { Component, useEffect, useState, type ReactNode } from 'react';
+import { POSTS, findPost, fmtLong, isoDate, loadPostHtml, prefetchPost, type Post } from '../posts';
+import { Link, postHref } from '../router';
+import { BackArrow } from './Icons';
+import { LinkRow, Section } from './Rows';
 
-interface Props { slug: string | null; onHome: (e: MouseEvent) => void; onNav: (e: MouseEvent, hash: string) => void }
-
-export const Blog = forwardRef<HTMLDivElement, Props>(function Blog({ slug, onHome, onNav }, ref) {
+export function Blog({ slug }: { slug: string | null }) {
   const post = slug ? findPost(slug) : null;
   return (
-    <div ref={ref} className="page" data-screen-label="Blog">
-      <TopBar onHome={onHome} label="Site" />
-      <div className="page-spacer-top" />
-      <div className="page-outer">
-        <main className="page-main">
-          <Boundary key={slug ?? ''} onNav={onNav}>
-            {slug && !post ? <NotFound onNav={onNav} /> : post ? <PostView post={post} onNav={onNav} /> : <Index onNav={onNav} />}
-          </Boundary>
-          <footer className="page-footer">
-            {slug ? <a className="ul-link mono-link" href="#blog" onClick={e => onNav(e, '#blog')}>← all posts</a> : <span />}
-            <a className="ul-link mono-link" href="./" onClick={onHome}>↑ back up to the sky</a>
-            <div className="footer-social">
-              <SocialIcons sizes={[20, 18, 23]} />
-            </div>
-          </footer>
-        </main>
-      </div>
-      <div className="page-spacer-bottom" />
-    </div>
+    <Boundary key={slug ?? ''}>
+      {slug && !post ? <NotFound /> : post ? <PostView post={post} /> : <Index />}
+    </Boundary>
   );
-});
+}
 
 /** Page heading: the focus target after every navigation, so screen readers announce the new page. */
 function PageHeading({ className, children }: { className: string; children: ReactNode }) {
   return <h1 className={className} tabIndex={-1} data-page-heading>{children}</h1>;
 }
 
-function Index({ onNav }: { onNav: Props['onNav'] }) {
+function Index() {
   const groups = new Map<string, Post[]>();
   for (const p of POSTS) {
-    const key = p.date ? String(p.date.getFullYear()) : 'undated';
+    const key = p.date ? String(p.date.getFullYear()) : 'Undated';
     groups.set(key, [...(groups.get(key) ?? []), p]);
   }
   return (
-    <>
-      <header className="blog-head">
-        <PageHeading className="blog-title">Blog</PageHeading>
-        <p className="blog-intro">Notes on backend systems, Kubernetes, and whatever I'm learning at UC Riverside.</p>
+    <div className="blog">
+      <header className="page-head">
+        <PageHeading className="page-title">Blog</PageHeading>
+        <p className="page-intro">Notes on backend systems, Kubernetes, and whatever I’m learning at UC Riverside.</p>
       </header>
-      {POSTS.length === 0 ? (
-        <p className="blog-empty">Nothing here yet. The first post is on its way.</p>
-      ) : (
-        [...groups].map(([group, posts]) => (
-          <section className="list-section" key={group} aria-labelledby={`g-${group}`}>
-            <h2 id={`g-${group}`} className="section-label">{group}</h2>
-            <ul className="post-list">
-              {posts.map(p => (
-                <li key={p.slug}>
-                  <a
-                    className="post-row"
-                    href={`#blog/${encodeURIComponent(p.slug)}`}
-                    onClick={e => onNav(e, `#blog/${encodeURIComponent(p.slug)}`)}
-                    onPointerEnter={() => prefetchPost(p.slug)}
-                    onFocus={() => prefetchPost(p.slug)}
-                  >
-                    <span className="post-row-title">
-                      {p.title}
-                      {p.draft && <span className="draft-tag">draft</span>}
-                    </span>
-                    {p.date && <time className="post-row-date" dateTime={isoDate(p.date)}>{fmtShort(p.date)}</time>}
-                    {p.summary && <span className="post-row-summary">{p.summary}</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
-    </>
+      {POSTS.length === 0
+        ? <p className="page-intro">Nothing here yet. The first post is on its way.</p>
+        : [...groups].map(([group, posts]) => (
+          <Section key={group} id={`g-${group}`} title={group}>
+            {posts.map(p => (
+              <LinkRow
+                key={p.slug}
+                to={postHref(p.slug)}
+                label={<>{p.title}{p.draft && <span className="draft-tag">draft</span>}</>}
+                note={p.date ? <time dateTime={isoDate(p.date)}>{isoDate(p.date)}</time> : '—'}
+                mono
+                onIntent={() => prefetchPost(p.slug)}
+              />
+            ))}
+          </Section>
+        ))}
+    </div>
   );
 }
 
-function PostView({ post, onNav }: { post: Post; onNav: Props['onNav'] }) {
+function PostView({ post }: { post: Post }) {
   return (
     <article className="post">
-      <a className="ul-link mono-link post-back" href="#blog" onClick={e => onNav(e, '#blog')}>← blog</a>
+      <Link className="back" to="#blog"><BackArrow /> Blog</Link>
       <PageHeading className="post-title">{post.title}</PageHeading>
-      <div className="post-meta">
-        {post.date && (
-          <>
-            <time dateTime={isoDate(post.date)}>{fmtLong(post.date)}</time>
-            <span aria-hidden="true">·</span>
-          </>
-        )}
-        <span>{post.minutes} min read</span>
-      </div>
+      <p className="post-meta">
+        {post.date && <><time dateTime={isoDate(post.date)}>{fmtLong(post.date)}</time><span aria-hidden="true"> · </span></>}
+        {post.minutes} min read
+      </p>
       <PostBody slug={post.slug} />
+      <footer className="post-end">
+        <Link to="#blog">More posts</Link>
+        <Link to="">Home</Link>
+      </footer>
     </article>
   );
 }
@@ -129,40 +98,38 @@ function PostBody({ slug }: { slug: string }) {
 
   if (state && 'error' in state) {
     return (
-      <p className="post-load-error" role="alert">
-        This post didn't load. Check your connection, then{' '}
-        <button type="button" className="ul-link link-button" onClick={() => setAttempt(a => a + 1)}>try again</button>.
+      <p className="post-error" role="alert">
+        This post didn’t load. Check your connection, then{' '}
+        <button type="button" className="link-button" onClick={() => setAttempt(a => a + 1)}>try again</button>.
       </p>
     );
   }
   return <div className="prose" aria-busy={state ? undefined : true} dangerouslySetInnerHTML={{ __html: state?.html ?? '' }} />;
 }
 
-function NotFound({ onNav }: { onNav: Props['onNav'] }) {
+function NotFound() {
   return (
-    <header className="blog-head">
-      <PageHeading className="blog-title">Post not found</PageHeading>
-      <p className="blog-intro">
-        This link doesn't match any post. It may have been renamed or removed.{' '}
-        <a className="ul-link" href="#blog" onClick={e => onNav(e, '#blog')}>See all posts</a>.
+    <header className="page-head">
+      <PageHeading className="page-title">Post not found</PageHeading>
+      <p className="page-intro">
+        This link doesn’t match any post. It may have been renamed or removed. <Link to="#blog">See all posts</Link>.
       </p>
     </header>
   );
 }
 
-/** Contains a rendering failure to the content column; the sky, top bar and footer stay usable. */
-class Boundary extends Component<{ children: ReactNode; onNav: Props['onNav'] }, { failed: boolean }> {
+/** Contains a rendering failure to the content column; the sky, masthead and footer stay usable. */
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch(err: unknown) { console.error('[blog] render failed', err); }
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <header className="blog-head">
-        <PageHeading className="blog-title">This page didn't load</PageHeading>
-        <p className="blog-intro">
-          Something in this post broke while rendering. Try reloading, or{' '}
-          <a className="ul-link" href="#blog" onClick={e => this.props.onNav(e, '#blog')}>go back to all posts</a>.
+      <header className="page-head">
+        <PageHeading className="page-title">This page didn’t load</PageHeading>
+        <p className="page-intro">
+          Something in this post broke while rendering. Try reloading, or <Link to="#blog">go back to all posts</Link>.
         </p>
       </header>
     );

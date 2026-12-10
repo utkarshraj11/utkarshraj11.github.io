@@ -1,6 +1,6 @@
 # Utkarsh Raj — portfolio
 
-Personal site and blog, deployed to GitHub Pages. The home page is a painted sky: a procedural, stippled riso-style scene drawn on a canvas, with name, links and a live "what I'm doing in Riverside" status. Following the blog link flies the camera down through the clouds to a grassy landscape where the writing lives.
+Personal site and blog, deployed to GitHub Pages. One quiet column under a live ASCII sky over Riverside, CA. The sky is a mountain ridge, chaparral hills and a small navel-orange grove, drawn in characters on a canvas. The sun, moon and sky colour follow the real time in Riverside, and the grove follows the season. Move the pointer across the grove and the leaves rustle; click a tree and an orange drops.
 
 React 19 · TypeScript · Vite · pnpm. No UI framework, no CSS framework, no runtime dependencies beyond React.
 
@@ -61,30 +61,45 @@ cd figures/token-bucket && node build.mjs     # writes public/figures/token-buck
 
 ```
 src/
-  App.tsx              routing (hash), sky ⇄ ground transition, focus management
-  components/          Home (sky), Blog (index + post), TopBar, StatusLine, Icons
-                       About.tsx is parked: see "About page" below
-  scene/
-    sky-scene.ts       the canvas: camera descent, cloud drift, birds; stops when idle
-    generate.ts        procedural scene generation (pure, seeded)
-    scene.worker.ts    runs generate.ts off the main thread via OffscreenCanvas
-  status.ts            the Riverside status schedule
-  content.ts           links and the About page's copy
+  App.tsx              layout: sky, caption, masthead, routed page, footer
+  router.tsx           hash routing ("", #blog, #blog/<slug>) and the in-site <Link>
+  theme.ts             light / dark / system, saved in localStorage (index.html applies it before paint)
+  components/
+    AsciiSky.tsx       the canvas: layout, render loop (15 fps, paused off-screen), pointer wind, falling oranges
+    Home.tsx           avatar + bio, Experience / Projects / Writing
+    Rows.tsx           Section, LinkRow ("label ····· note"), DetailRow (opens in place)
+    Avatar.tsx         44px avatar with a "what I'm doing now" speech bubble (src/status.ts)
+    ThemePicker.tsx    the theme menu (native popover)
+    Blog.tsx           blog index, post view, not-found and error states
+  sky/
+    sun.ts             sun position and moon phase over Riverside, the clock, "golden hour" etc.
+    moment.ts          one shared "now", refreshed every 30 s
+    palette.ts         colours by theme and sun altitude
+    scene.ts           the character field (pure): ridge, hills, grove, palms, sun/moon, clouds, stars
+  status.ts            the avatar bubble's schedule, by Riverside time
+  content.ts           links, work, projects
   posts.ts, posts/     blog data and markdown posts
   fonts.css, styles.css
 build/posts-plugin.ts  Vite plugin: markdown → metadata + HTML at build time
 figures/               sources for interactive figures in public/figures/
 ```
 
-### The scene
+### Portrait
 
-Everything on the sky page is generated, not drawn: a vertical sky gradient with per-pixel grain, cumulus clouds built as piles of 3D spheres splatted into a height buffer, lit from the upper left, domain-warped and stippled into four flat tones, then a grass horizon with blade strokes and flower flecks. Generation is seeded (seed 5, mulberry32 + value-noise fbm), so the sky is the same on every visit, and it runs at no more than 1280 px wide internally, scaled up.
+Put a square photo at `public/portrait.jpg` and rebuild: the avatar uses it (detected at build time in `vite.config.ts`). Until then it shows initials.
 
-The canvas draws a world twice the viewport tall. Going to the blog eases a camera value from 0 to 1 over 1.7 s (`cam = p²(3 − 2p)`): the world scrolls up by `cam · h` and the cloud layer by `cam · 1.5h` for parallax, while the birds scatter along their headings. Once the camera has landed, the loop stops redrawing; reduced motion skips the flight and freezes the clouds.
+### The sky
 
-### Status line
+`scene.ts` lays the land out once per grid size (`buildWorld`). `renderFrame` then fills a grid of characters and colour slots for one moment, and `AsciiSky.tsx` draws that grid in JetBrains Mono over a soft sky-colour wash.
 
-`src/status.ts`, on Riverside time (`America/Los_Angeles`), refreshed every 120 ms while the sky is showing:
+- **Sun and moon:** placed by azimuth (east on the left, looking south) and altitude, from a low-precision solar formula (`sun.ts`). The moon is drawn at its real phase.
+- **Sky colour:** interpolated from keyframes by sun altitude (`palette.ts`), so it moves through night, first light, day, golden hour and dusk. The land darkens toward night.
+- **Seasons:** navel oranges are ripe November–April, orange blossom shows in March and April, and the far peaks carry snow December–March.
+- **Motion:** on first load the land resolves out of flickering noise, bottom first. Clouds drift and stars twinkle. The loop runs at 15 fps and stops when the field is off-screen or the tab is hidden. With reduced motion it draws one still frame.
+
+### Status bubble
+
+`src/status.ts`, on Riverside time (`America/Los_Angeles`):
 
 | When                | Says            | Animation            |
 | ------------------- | --------------- | -------------------- |
@@ -93,27 +108,8 @@ The canvas draws a world twice the viewport tall. Going to the blog eases a came
 | weekdays 9:00–19:00 | at the keyboard | typing `$ git push▍` |
 | otherwise           | off the clock   | a wandering `~`      |
 
-## Design reference
+## Design
 
-The look came from a design handoff, kept here in short.
-
-**Scene palette ("riso", RGB)**
-
-|        |                                                                           |
-| ------ | ------------------------------------------------------------------------- |
-| Sky    | top 40,108,140 · mid 64,132,158 · low 150,196,204                         |
-| Clouds | highlight 248,240,216 · lit 240,230,202 · shade 186,208,204 / 132,178,188 |
-| Grass  | 112,150,96 · 76,120,84 · 156,180,112 · ink 34,66,58                       |
-| Birds  | `#16323c`                                                                 |
-
-**Interface**
-
-- Ink `#1d1c1a`, body `#2b2925`, muted `#45413a`, rules `rgba(29,28,26,.26)`, page `#f4f1ea`.
-- Link hover: `#1f5fc4` on the ground pages, `#ffe6a3` on the sky. The ground pages sit under a 70% white wash with a 1.5 px blur on the scene.
-- Type: Newsreader (400/500 and italic, with its optical-size axis) for display and body; JetBrains Mono (400/500) for meta, navigation and labels. Both are self-hosted from Google Fonts' variable files (SIL Open Font License).
-- Spacing: 64 px between sections, 44 px minimum tap targets, a 640 px reading column.
-
-**Motion**
-
-- Sky → ground: the home content fades (0.6 s) and lifts 36vh (1.2 s, `cubic-bezier(.4,0,.2,1)`); the page rises from 50vh (1.5 s, `cubic-bezier(.22,.7,.2,1)`). A direct link lands without the transition.
-- Reduced motion keeps the fades and drops the travel.
+- **Type:** Schibsted Grotesk (variable, 400–900) for everything you read; JetBrains Mono only for the sky, dates and code. Both are self-hosted from Google Fonts (SIL Open Font License).
+- **Colour:** neutral stone grounds (`#f8f7f4` light, `#151412` dark) with three text steps. Colour lives in the sky: citrus greens, navel orange, dusk-violet ridge. The navel-orange accent appears only in focus rings, link underlines on hover and text selection.
+- **Layout:** a 40rem column. Lists are `label ····· note` rows with a dotted leader; on phones they stack.

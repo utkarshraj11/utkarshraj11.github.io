@@ -26,7 +26,10 @@ A full bucket stops refilling, so tokens never pile up beyond its capacity.
 ```ts
 function allow(bucket: Bucket, now: number): boolean {
   const elapsed = (now - bucket.updatedAt) / 1000;
-  bucket.tokens = Math.min(bucket.capacity, bucket.tokens + elapsed * bucket.refillPerSecond);
+  bucket.tokens = Math.min(
+    bucket.capacity,
+    bucket.tokens + elapsed * bucket.refillPerSecond,
+  );
   bucket.updatedAt = now;
   if (bucket.tokens < 1) return false;
   bucket.tokens -= 1;
