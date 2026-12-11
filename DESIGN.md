@@ -20,14 +20,16 @@ colors:
   night-hairline: "#2c2a26"
   night-chip: "#2a2824"
   navel-glow: "#ff9a45"
-  field-navel-orange: "#f07a12"
-  field-leaf-lit: "#6aa54a"
-  field-leaf: "#3f8038"
-  field-leaf-shade: "#285c30"
-  field-dusk-ridge: "#8a7fae"
-  field-sun: "#ee8a1c"
-  field-trunk: "#76563a"
-  field-soil: "#a88b5b"
+  field-sky-zenith: "#4f9bd6"
+  field-sky-horizon: "#9fcbe6"
+  field-dusk-ridge: "#5d5596"
+  field-sun: "#f08a1c"
+  garland-orange: "#d0620b"
+  garland-orange-lit: "#f08a22"
+  garland-leaf-lit: "#6c9256"
+  garland-leaf: "#557a45"
+  garland-leaf-shade: "#3f5c35"
+  garland-blossom: "#a79aa9"
 typography:
   display:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -155,9 +157,9 @@ components:
 
 **Creative North Star: "The Grove Ledger"**
 
-A ledger page laid under a window. The page itself is stone and ink: one 40rem column, a 44px avatar and two lines of identity, a short bio, then lists of dotted-leader rows. Every colour the site owns lives above that page, in a full-bleed character field drawn in JetBrains Mono: a small orange grove, palms, a dusk-violet ridge and a sky whose hue follows the real sun over Riverside, California (dawn, day, golden hour, dusk, night with stars and moon). The field fades into the page through a bottom mask, so the land sits on the ground rather than ending in a box.
+A ledger page between a sky and a garland. The page itself is stone and ink: one 40rem column, a 44px avatar and two lines of identity, a short bio, then lists of dotted-leader rows. Every colour the site owns lives outside that page, in two character fields drawn in JetBrains Mono the way an image is turned into ASCII: each cell of a fine grid gets a glyph from a density ramp (`. : + * x o % # @`), tinted by the colour shaded behind it. Above the column, Riverside's sky as it is right now (the real sun or moon, clouds, stars, golden hour, dusk) over the San Bernardino range; below it, a citrus garland of leaves, navel oranges and blossom that follows the season. The sky dissolves into the page behind the masthead; the garland fades out at both ends.
 
-The system is quiet by construction. Hierarchy comes from three steps of stone-gray ink and a single weight change (400 to 600), not from size jumps, colour blocks or cards. There is no hero, no tagline, no CTA button, no project card; the person is a row of text, and the work is rows of text. Motion is equally spare: the field resolves from noise once per visit, drifts at a low frame rate, and answers the pointer (leaves rustle under it; a click drops an orange). The column settles in once. Reduced motion gets a still frame.
+The system is quiet by construction. Hierarchy comes from three steps of stone-gray ink and a single weight change (400 to 600), not from size jumps, colour blocks or cards. There is no hero, no tagline, no CTA button, no project card; the person is a row of text, and the work is rows of text. Motion is equally spare: the sky resolves from noise once per visit and drifts at 10fps; the garland is still until the pointer passes (leaves sway; a click drops an orange, which grows back). The column settles in once. Reduced motion gets still pictures.
 
 The look and structure follow the user's pinned reference, unvalley.me, as an original take: what makes it this site is Riverside, its citrus and its actual time of day.
 
@@ -170,7 +172,7 @@ The look and structure follow the user's pinned reference, unvalley.me, as an or
 
 ## Colors
 
-A stone-and-ink page in two themes, with all hue concentrated in a citrus-grove character field above it.
+A stone-and-ink page in two themes, with all hue concentrated in the two character fields: the sky above the column and the garland below it.
 
 ### Primary
 - **Navel Ink** (`navel-ink`, light) / **Navel Glow** (`navel-glow`, dark): the navel orange of the grove, darkened in light mode for text contrast. Used only for focus rings, the text caret, a link underline on hover, and (at low alpha) the text selection. It is never a fill, a button, or a heading colour.
@@ -185,19 +187,19 @@ A stone-and-ink page in two themes, with all hue concentrated in a citrus-grove 
 - **Hairline** (`hairline` / `night-hairline`): the post's meta and end rules, the code block outline.
 - **Chip Stone** (`chip-stone` / `night-chip`): the initials avatar, inline code, the draft tag, menu option hover.
 
-### Tertiary: the character field
-Field colours live in `src/sky/palette.ts`, not in CSS, and are mixed per frame: land darkens toward a night tint after dark and warms slightly at golden hour; distant land (far ridge fill, back-row crowns, near-hill fill) is mixed toward the page ground so depth reads as atmosphere. The frontmatter records the light-theme bases.
-- **Field Navel Orange** (`field-navel-orange`): ripe fruit (`o`), dropped oranges. Unripe fruit is an olive green outside the season.
-- **Leaf Lit / Leaf / Leaf Shade** (`field-leaf-lit`, `field-leaf`, `field-leaf-shade`): the three-step canopy ramp, chosen by the light falling on each cell.
-- **Field Dusk Ridge** (`field-dusk-ridge`): the far mountain line, with snow on its highest peaks.
-- **Field Sun** (`field-sun`): the sun disc and rays, reddening toward golden hour.
-- **Field Trunk / Field Soil** (`field-trunk`, `field-soil`): trunks and the ground line.
-- The sky is a gradient between six altitude keys per theme (from -18 degrees to 70 degrees), painted at 50% (light) or 70% (dark) behind the glyphs.
+### Tertiary: the character fields
+Field colours live in `src/sky/palette.ts`, not in CSS. Every glyph is drawn as its shaded colour mixed over the page ground by its ink (`floor + (1 − floor) · ink^0.7`), so faint cells sit close to the page and dense cells carry full colour. The frontmatter records the light-theme day values.
+- **Sky Zenith / Sky Horizon** (`field-sky-zenith`, `field-sky-horizon`): interpolated from six keyframes by the sun's altitude, so the sky moves through night, blue hour, sunrise, golden hour and day; clouds and the lit cloud edge come from the same keys.
+- **Field Dusk Ridge** (`field-dusk-ridge`): the San Bernardino range, darker than the sky so it reads as a silhouette; snow on the high peaks December–March; darkens toward a night tint after dark.
+- **Field Sun** (`field-sun`): the sun's core and halo, reddening toward golden hour. At night, stars and the moon (at its real phase) take its place.
+- **Garland Orange / Orange Lit** (`garland-orange`, `garland-orange-lit`): ripe navel oranges, shaded as lit spheres with a pale highlight. Out of season the fruit is small and green.
+- **Garland Leaf Lit / Leaf / Leaf Shade** (`garland-leaf-*`): the citrus leaves, each half lit or shaded across its midrib.
+- **Garland Blossom** (`garland-blossom`): five-petal orange blossom with a gold centre, most of it in March and April.
 
 ### Named Rules
-**The Colour-Lives-Upstairs Rule.** Hue belongs to the character field. The page below it is ink and stone; the orange accent appears only as a ring, caret, underline or selection.
+**The Colour-Lives-Outside Rule.** Hue belongs to the character fields, the sky above and the garland below. The column between them is ink and stone; the orange accent appears only as a ring, caret, underline or selection.
 
-**The Fade-To-Ground Rule.** Anything distant in the field is mixed toward the page ground colour, and the field's bottom edge is masked into the page (opaque to 84%, transparent at 100%). Nothing in the field ends on a hard edge.
+**The Fade-To-Ground Rule.** Faint ink sits close to the page ground, the sky's tail is masked into the page behind the masthead (opaque to 70px above the band's foot, then 16%, 6%, gone), and the garland fades out at both ends. Nothing in a field ends on a hard edge.
 
 ## Typography
 
@@ -225,7 +227,7 @@ Field colours live in `src/sky/palette.ts`, not in CSS, and are mixed per frame:
 
 ## Layout
 
-One centred column, `max-width: calc(40rem + 2 * 24px)`, 24px gutters (20px under 640px). Above it, the character field runs full-bleed at 300px tall (210px on phones); its glyph grid is sized from the measured mono cell (12px type, 11px on phones, 1.2 line height) with the land anchored to the bottom edge. A mono caption sits 10px under the field, justified between the Riverside time and the grove's season (the season half drops below 380px).
+One centred column, `max-width: calc(40rem + 2 * 24px)`, 24px gutters (20px under 640px). Above it, the sky runs full-bleed: a 300px band (210px on phones) plus a 150px tail that the column overlaps and that fades out behind the masthead. Its grid is the measured mono cell at 9px type and 9px rows. A mono caption sits 10px under the band, justified between the Riverside time and the grove's season (the season half drops below 380px). Below the last section, the garland spans `min(100vw, 1080px)` at 210px tall (160px on phones), centred on the column, with the footer under it.
 
 Vertical rhythm is generous and uneven on purpose: masthead 28px below the caption, main 36px below the masthead, bio 28px below the identity line, sections 44px apart, footer 96px below the last section. Phones tighten each step by 4 to 8px.
 
@@ -235,7 +237,7 @@ Every interactive line target (nav links, wordmark, back link, post-end links, a
 
 ## Elevation & Depth
 
-The page is flat. Rows, sections, bio and prose sit directly on the ground with no borders or backgrounds; separation is space and hairlines. Depth belongs to the field (sky wash behind glyphs, distant land faded toward the ground, back-row crowns pale behind the front row).
+The page is flat. Rows, sections, bio and prose sit directly on the ground with no borders or backgrounds; separation is space and hairlines. Depth belongs to the fields: glyph density and colour do the work (a dense, dark ridge against a lighter, sparser sky; lit and shaded halves of each leaf; oranges shaded as spheres).
 
 Two things lift, both transient: the theme menu and the avatar's speech bubble.
 
@@ -276,8 +278,11 @@ One kind: the mono draft tag (11px, Chip Stone, 4px radius) after a draft post t
 ### Code Blocks
 Paper Surface, a 1px hairline outline, 10px radius, 14px by 16px padding, 13px mono at 1.65.
 
-### Character Field (signature)
-The full-bleed canvas at the top of every page, decorative and `aria-hidden`; the caption under it carries the same information as text. Glyph vocabulary: `(` `)` rims, `. - _` crown tops and undersides, light `* : + '`, mid `% & *`, dense `# 8 % @` canopy ramps, `o` fruit, `*` blossom, `/ \ ^ _ -` ridgelines, `| ) / \` trunks, `@ O` and `- \ | /` rays for the sun, `o` moon, `. + *` stars, `. : - = + *` cloud. Back-row crowns are sparse `( )` outlines with `* :` flecks in the faded leaf colour. The pointer rustles leaves within about 9 cells (`' \` , " ~ .`); a click on a tree drops the nearest orange, which falls, bounces once, rests, and regrows after about 9 seconds. The field resolves from noise once per visit (1.3s) and renders at 15fps, pausing when hidden.
+### Character Fields (signature)
+Both are canvases, decorative and `aria-hidden`, rendered by `src/ascii/grid.ts`: a scene shades every cell with a colour and an amount of ink; drawing maps ink to the ramp `. : + * x o % # @`, tints the glyph over the page ground, and draws `/ \ | - _` strokes along the outlines of shapes that ask for them (and along stems and leaf midribs). Type is JetBrains Mono 500 at 9px.
+
+- **Sky** (`src/sky/sky.ts`, `AsciiSky.tsx`): every cell is filled. Slow haze and drifting clouds vary the density; the sun is a dense core with a halo; at night, stars (`. + *`, twinkling) and the moon at its real phase. The range is built from overlapping peaks with jagged detail and thins downhill. The sky resolves from noise once per visit (1.4s), then runs at 10fps, pausing when off-screen or hidden. The caption under it carries the same information as text.
+- **Garland** (`src/sky/garland.ts`, `Garland.tsx`): a vine of leaves with sprigs that end in hanging oranges or blossom, thinning toward both ends. It is a still picture until the pointer passes: leaves sway near it, and a click on an orange drops it (it falls out of the frame and grows back over about six seconds).
 
 ## Do's and Don'ts
 

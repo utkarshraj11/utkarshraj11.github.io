@@ -1,63 +1,44 @@
-// Colours for the character field. The sky follows the sun's altitude; the land
-// keeps its own colours and darkens toward night.
+// Colours for the character sky and the garland. The sky follows the sun's
+// altitude over Riverside; the land darkens toward night.
+import { clamp01, hex, mix, smooth, type RGB } from '../ascii/grid';
 import type { SkyMoment } from './sun';
 
 export type Theme = 'light' | 'dark';
 
-const NAMES = ['Noise', 'Cloud', 'CloudLit', 'Star', 'Sun', 'Moon', 'Far', 'FarFill', 'Snow', 'Near', 'NearFill', 'LeafLit', 'Leaf', 'LeafShade', 'LeafFar', 'Fruit', 'Unripe', 'Blossom', 'Trunk', 'Ground', 'Palm', 'PalmTrunk'] as const;
-/** Colour slots, by name → index into Palette.colors. */
-export const C = Object.fromEntries(NAMES.map((n, i) => [n, i])) as { readonly [K in (typeof NAMES)[number]]: number };
-const COUNT = NAMES.length;
+/** The page ground, which glyphs are tinted over. Matches --bg in styles.css. */
+export const PAGE: Record<Theme, RGB> = { light: hex('#f8f7f4'), dark: hex('#151412') };
 
-export interface Palette { colors: string[]; skyTop: string; skyLow: string; skyClear: string; skyAlpha: number; night: number }
-
-type RGB = [number, number, number];
-const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const css = ([r, g, b]: RGB) => `rgb(${r | 0} ${g | 0} ${b | 0})`;
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-
-/** [altitude°, sky top, sky at the horizon, clouds, lit cloud edges] */
+/** [altitude°, zenith, horizon, cloud, lit cloud] */
 type Key = [number, string, string, string, string];
 const SKY: Record<Theme, Key[]> = {
   light: [
-    [-18, '#262a55', '#3d3f74', '#6f73ad', '#9a9dd0'],
-    [-8, '#3f4683', '#b77d9d', '#8a80b8', '#e2a7bf'],
-    [0, '#6d8bc2', '#f3a774', '#c98fa0', '#f7b98c'],
-    [8, '#86acd6', '#f8c98a', '#d79a6a', '#f2b56f'],
-    [25, '#7fb8e0', '#cfe8f2', '#8fb4cc', '#b4d0e0'],
-    [70, '#6aabdc', '#d3ebf4', '#8ab2cb', '#b0cfe0'],
+    [-18, '#3a4a8c', '#5a5f9e', '#6f74b0', '#8f93c8'],
+    [-8, '#4c5aa0', '#b47ea6', '#8b7fba', '#d79ab8'],
+    [0, '#5f86c4', '#ef9a6a', '#c98aa0', '#f0a878'],
+    [8, '#5d97d0', '#f4b778', '#d9946a', '#f3b26c'],
+    [25, '#4f9bd6', '#9fcbe6', '#7fa8c6', '#a9c8dc'],
+    [70, '#3f93d4', '#a6d0ea', '#7aa6c6', '#a4c6dc'],
   ],
   dark: [
-    [-18, '#05081a', '#111735', '#545a94', '#7c82bf'],
-    [-8, '#111842', '#4f3760', '#6d5e9c', '#b58aa8'],
-    [0, '#26386a', '#a4593b', '#a2708a', '#e49a6c'],
-    [8, '#33568a', '#b98146', '#c58f5e', '#f0b673'],
-    [25, '#2f6994', '#7fb2cc', '#9cc0d4', '#d2e5ef'],
-    [70, '#2a6290', '#86b9d1', '#a2c5d7', '#d8e9f1'],
+    [-18, '#0f2a6e', '#173a7c', '#2d4f95', '#4a6db3'],
+    [-8, '#1d3484', '#6a4482', '#5b5aa8', '#a57bb0'],
+    [0, '#2c4f96', '#c0663e', '#9a6c94', '#e39a6c'],
+    [8, '#336aa8', '#cf8a48', '#bd8c66', '#efb376'],
+    [25, '#2f78b4', '#6fb0d2', '#8fb6cf', '#c8deea'],
+    [70, '#2a74b2', '#7cbad8', '#93bad2', '#cfe3ee'],
   ],
 };
 
-const LAND: Record<Theme, Record<string, string>> = {
-  light: {
-    noise: '#b9b3ab', star: '#fff6d8', sun: '#ee8a1c', moon: '#fbf4dc',
-    far: '#8a7fae', snow: '#ffffff', near: '#7f9463',
-    leafLit: '#6aa54a', leaf: '#3f8038', leafShade: '#285c30',
-    fruit: '#f07a12', unripe: '#9aae3c', blossom: '#d9a3be',
-    trunk: '#76563a', ground: '#a88b5b', palm: '#46773b', palmTrunk: '#8a6f4f',
-  },
-  dark: {
-    noise: '#4a4642', star: '#f4f0ff', sun: '#ffb347', moon: '#f6f0d8',
-    far: '#a89ddb', snow: '#eef0ff', near: '#7f9866',
-    leafLit: '#86c766', leaf: '#56a04a', leafShade: '#3a7739',
-    fruit: '#ff9233', unripe: '#a9be4c', blossom: '#f2c6da',
-    trunk: '#9a7a58', ground: '#8f7a55', palm: '#6aa45a', palmTrunk: '#a88a66',
-  },
-};
-const NIGHT: Record<Theme, RGB> = { light: hex('#2b2d4f'), dark: hex('#0d1024') };
-/** The page ground, for fading distant land into the page. */
-const GROUND: Record<Theme, RGB> = { light: hex('#f8f7f4'), dark: hex('#151412') };
+export interface SkyLook {
+  top: RGB; low: RGB; cloud: RGB; cloudLit: RGB;
+  sun: RGB; star: RGB; moon: RGB;
+  ridge: RGB; snow: RGB;
+  bg: RGB;
+  /** 1 at night, 0 by day. */
+  night: number;
+  /** How visible the faintest glyph is. */
+  floor: number;
+}
 
 function skyAt(theme: Theme, alt: number) {
   const keys = SKY[theme];
@@ -69,40 +50,48 @@ function skyAt(theme: Theme, alt: number) {
   return c0.map((c, k) => mix(hex(c), hex(c1[k]), t));
 }
 
-export function palette(theme: Theme, m: SkyMoment): Palette {
+export function skyLook(theme: Theme, m: SkyMoment): SkyLook {
   const [top, low, cloud, cloudLit] = skyAt(theme, m.sunAlt);
-  const night = 1 - smooth(-14, -2, m.sunAlt); // 1 at night, 0 by day
+  const night = 1 - smooth(-14, -2, m.sunAlt);
   const golden = clamp01(1 - Math.abs(m.sunAlt - 4) / 12) * (1 - night);
-  const L = LAND[theme];
-  const dim = theme === 'light' ? 0.5 : 0.55;
-  const warm = hex('#f2a65a');
-  // Land darkens toward the night tint after dark and catches a little warm light at golden hour.
-  const land = (h: string, k = 1) => css(mix(mix(hex(h), warm, golden * 0.18 * k), NIGHT[theme], night * dim * k));
+  const dusk = hex(theme === 'dark' ? '#1a1d3a' : '#3b3d63');
+  const land = (h: string) => mix(mix(hex(h), hex('#e9a05a'), golden * 0.2), dusk, night * 0.55);
+  return {
+    top, low, cloud, cloudLit,
+    sun: mix(hex(theme === 'dark' ? '#ffc061' : '#f08a1c'), hex('#ef5a2e'), golden * 0.6),
+    star: hex(theme === 'dark' ? '#f4f1ff' : '#2f3470'),
+    moon: hex(theme === 'dark' ? '#f6f0d8' : '#55588a'),
+    ridge: land(theme === 'dark' ? '#4a4a92' : '#5d5596'),
+    snow: land(theme === 'dark' ? '#eef0ff' : '#a9b3cc'),
+    bg: PAGE[theme],
+    night,
+    floor: theme === 'dark' ? 0.3 : 0.28,
+  };
+}
 
-  const colors = new Array<string>(COUNT);
-  colors[C.Noise] = L.noise;
-  colors[C.Cloud] = css(cloud);
-  colors[C.CloudLit] = css(cloudLit);
-  colors[C.Star] = L.star;
-  colors[C.Sun] = css(mix(hex(L.sun), hex('#e8552c'), golden * 0.6));
-  colors[C.Moon] = L.moon;
-  colors[C.Far] = land(L.far, 0.7);
-  colors[C.FarFill] = css(mix(hex(L.far), GROUND[theme], (theme === 'dark' ? 0.28 : 0.4) + night * 0.15));
-  colors[C.Snow] = land(L.snow, 0.8);
-  colors[C.Near] = land(L.near);
-  colors[C.NearFill] = css(mix(mix(hex(L.near), NIGHT[theme], night * dim), GROUND[theme], 0.42));
-  colors[C.LeafLit] = land(L.leafLit);
-  colors[C.Leaf] = land(L.leaf);
-  colors[C.LeafShade] = land(L.leafShade);
-  colors[C.LeafFar] = css(mix(mix(hex(L.leaf), NIGHT[theme], night * dim), GROUND[theme], 0.45));
-  colors[C.Fruit] = land(L.fruit, 0.45);
-  colors[C.Unripe] = land(L.unripe);
-  colors[C.Blossom] = land(L.blossom, 0.5);
-  colors[C.Trunk] = land(L.trunk);
-  colors[C.Ground] = land(L.ground);
-  colors[C.Palm] = land(L.palm);
-  colors[C.PalmTrunk] = land(L.palmTrunk);
+export interface GarlandLook {
+  leafLit: RGB; leaf: RGB; leafShade: RGB; vein: RGB;
+  wood: RGB;
+  orange: RGB; orangeLit: RGB; shine: RGB; unripe: RGB;
+  petal: RGB; pistil: RGB;
+  bg: RGB; floor: number;
+}
 
-  const [lr, lg, lb] = low;
-  return { colors, skyTop: css(top), skyLow: css(low), skyClear: `rgb(${lr | 0} ${lg | 0} ${lb | 0} / 0)`, skyAlpha: theme === 'light' ? 0.5 : 0.7, night };
+export function garlandLook(theme: Theme): GarlandLook {
+  const d = theme === 'dark';
+  return {
+    leafLit: hex(d ? '#b4d19c' : '#6c9256'),
+    leaf: hex(d ? '#86a873' : '#557a45'),
+    leafShade: hex(d ? '#57704c' : '#3f5c35'),
+    vein: hex(d ? '#6f7b68' : '#7d8a76'),
+    wood: hex(d ? '#8d8478' : '#80766a'),
+    orange: hex(d ? '#e0701a' : '#d0620b'),
+    orangeLit: hex(d ? '#ffa449' : '#f08a22'),
+    shine: hex(d ? '#ffe2b8' : '#f7b45e'),
+    unripe: hex(d ? '#a9bd5a' : '#8ba13a'),
+    petal: hex(d ? '#efe9f2' : '#a79aa9'),
+    pistil: hex(d ? '#f3c63b' : '#c99a14'),
+    bg: PAGE[theme],
+    floor: d ? 0.22 : 0.28,
+  };
 }

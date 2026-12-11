@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { AsciiSky } from './components/AsciiSky';
 import { Blog } from './components/Blog';
 import { Home } from './components/Home';
+import { Garland } from './components/Garland';
 import { DownArrow } from './components/Icons';
 import { ThemePicker } from './components/ThemePicker';
 import { LINKS } from './content';
@@ -59,6 +60,7 @@ export function App() {
         <main id="main" ref={main} className="main">
           {route.page === 'home' ? <Home /> : <Blog slug={slug} />}
         </main>
+        <Garland theme={theme} month={moment.month} />
         <footer className="footer">
           <span>© {new Date().getFullYear()} {NAME}</span>
           <span>Drawn in characters, live from Riverside</span>

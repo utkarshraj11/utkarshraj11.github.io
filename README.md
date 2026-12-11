@@ -1,6 +1,6 @@
 # Utkarsh Raj — portfolio
 
-Personal site and blog, deployed to GitHub Pages. One quiet column under a live ASCII sky over Riverside, CA. The sky is a mountain ridge, chaparral hills and a small navel-orange grove, drawn in characters on a canvas. The sun, moon and sky colour follow the real time in Riverside, and the grove follows the season. Move the pointer across the grove and the leaves rustle; click a tree and an orange drops.
+Personal site and blog, deployed to GitHub Pages. One quiet column between two pictures drawn in characters, the way an image is turned into ASCII: above it, Riverside's sky as it is right now (the real sun or moon, clouds, stars, golden hour) over the San Bernardino range; below it, a citrus garland of leaves, navel oranges and blossom that follows the season. Move the pointer across the garland and the leaves sway; click an orange and it drops, then grows back.
 
 React 19 · TypeScript · Vite · pnpm. No UI framework, no CSS framework, no runtime dependencies beyond React.
 
@@ -65,17 +65,21 @@ src/
   router.tsx           hash routing ("", #blog, #blog/<slug>) and the in-site <Link>
   theme.ts             light / dark / system, saved in localStorage (index.html applies it before paint)
   components/
-    AsciiSky.tsx       the canvas: layout, render loop (15 fps, paused off-screen), pointer wind, falling oranges
+    AsciiSky.tsx       the sky canvas: layout and render loop (10 fps, paused off-screen)
+    Garland.tsx        the garland canvas: still until the pointer passes; falling oranges
     Home.tsx           avatar + bio, Experience / Projects / Writing
     Rows.tsx           Section, LinkRow ("label ····· note"), DetailRow (opens in place)
     Avatar.tsx         44px avatar with a "what I'm doing now" speech bubble (src/status.ts)
     ThemePicker.tsx    the theme menu (native popover)
     Blog.tsx           blog index, post view, not-found and error states
+  ascii/
+    grid.ts            the image-to-ASCII renderer: shaded cells → density glyphs, outline strokes, batched drawing
   sky/
     sun.ts             sun position and moon phase over Riverside, the clock, "golden hour" etc.
     moment.ts          one shared "now", refreshed every 30 s
     palette.ts         colours by theme and sun altitude
-    scene.ts           the character field (pure): ridge, hills, grove, palms, sun/moon, clouds, stars
+    sky.ts             the sky scene (pure): gradient, haze, clouds, sun/moon, stars, the range
+    garland.ts         the garland scene (pure): vine, leaves, oranges, blossom
   status.ts            the avatar bubble's schedule, by Riverside time
   content.ts           links, work, projects
   posts.ts, posts/     blog data and markdown posts
@@ -88,14 +92,14 @@ figures/               sources for interactive figures in public/figures/
 
 Put a square photo at `public/portrait.jpg` and rebuild: the avatar uses it (detected at build time in `vite.config.ts`). Until then it shows initials.
 
-### The sky
+### The sky and the garland
 
-`scene.ts` lays the land out once per grid size (`buildWorld`). `renderFrame` then fills a grid of characters and colour slots for one moment, and `AsciiSky.tsx` draws that grid in JetBrains Mono over a soft sky-colour wash.
+Both are drawn by `src/ascii/grid.ts`. A scene shades every cell of a fine grid (JetBrains Mono at 9px) with a colour and an amount of ink. Drawing turns ink into a glyph from the ramp `. : + * x o % # @`, tints it over the page colour, and draws `/ \ | - _` along the outlines of shapes that want them. Colours are quantised and batched, so a frame costs a handful of `fillStyle` changes.
 
-- **Sun and moon:** placed by azimuth (east on the left, looking south) and altitude, from a low-precision solar formula (`sun.ts`). The moon is drawn at its real phase.
-- **Sky colour:** interpolated from keyframes by sun altitude (`palette.ts`), so it moves through night, first light, day, golden hour and dusk. The land darkens toward night.
-- **Seasons:** navel oranges are ripe November–April, orange blossom shows in March and April, and the far peaks carry snow December–March.
-- **Motion:** on first load the land resolves out of flickering noise, bottom first. Clouds drift and stars twinkle. The loop runs at 15 fps and stops when the field is off-screen or the tab is hidden. With reduced motion it draws one still frame.
+- **Sun and moon:** placed by azimuth (east on the left, looking south) and altitude, from a low-precision solar formula (`sun.ts`). The moon is drawn at its real phase, with stars at night.
+- **Sky colour:** interpolated from keyframes by sun altitude (`palette.ts`), so it moves through night, blue hour, sunrise, golden hour and day.
+- **Seasons:** the far peaks carry snow December–March. The garland has ripe navel oranges November–April, blossom in March and April, and small green fruit in summer.
+- **Motion:** on first load the sky resolves out of flickering noise; it then drifts at 10 fps and stops when off-screen or the tab is hidden. The garland only animates while the pointer is moving over it or an orange is falling. With reduced motion both are still pictures.
 
 ### Status bubble
 
