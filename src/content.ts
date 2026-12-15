@@ -5,8 +5,8 @@ export const LINKS = {
   resume: `${import.meta.env.BASE_URL}resume.pdf`,
 };
 
-/** Set to e.g. `${import.meta.env.BASE_URL}portrait.jpg` once public/portrait.jpg exists. */
-export const PORTRAIT_URL: string | null = null;
+/** The avatar. Drop a square photo at public/portrait.jpg and it's picked up at build time; until then, initials. */
+export const PORTRAIT_URL: string | null = __HAS_PORTRAIT__ ? `${import.meta.env.BASE_URL}portrait.jpg` : null;
 
 export const FACTS: ReadonlyArray<readonly [string, string]> = [
   ['now', 'M.S. Computer Science, UC Riverside'],
@@ -36,15 +36,17 @@ export const WORK = [
   },
 ];
 
-/** Add `url` to a project to link its title. */
-export const PROJECTS: ReadonlyArray<{ title: string; body: string; tags: string; url?: string }> = [
+/** Add `url` to a project to link it. `tagline` is the short line shown in the list. */
+export const PROJECTS: ReadonlyArray<{ title: string; tagline: string; body: string; tags: string; url?: string }> = [
   {
     title: 'Web Search Engine',
+    tagline: 'Crawler, PageRank and BM25 search',
     body: 'A multithreaded, robots.txt-compliant crawler, a PageRank scorer over the link graph, and a Lucene BM25 index served through a Flask search UI.',
     tags: 'python · pylucene · flask · docker',
   },
   {
     title: 'Predictive Reply Suggestions',
+    tagline: 'AI replies for chat, hackathon winner',
     body: "AI reply suggestions for HPE's Workbench chat; users approve or edit every one. Winner, HPE DT Hackathon 2023.",
     tags: 'react · power automate · ai builder',
   },
