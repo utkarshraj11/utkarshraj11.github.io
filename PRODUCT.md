@@ -31,6 +31,7 @@ A personal hub in the shape of a small, quiet index (the user pinned unvalley.me
 - React 19, TypeScript, Vite, pnpm. No UI or CSS framework, no runtime dependencies beyond React.
 - Homepage list sections (confirmed): Experience, Projects, Latest posts. Plus links to the blog and the résumé PDF.
 - The previous painted-sky scene and its sky-to-ground transition are retired on the redesign branch (confirmed).
+- The ASCII sky header is replaced by a record player that plays an original, browser-synthesised tune on request, with notes flowing out of the needle (user's direction, from a reference GIF of a turntable with a ribbon of notes).
 - A "what I'm doing" status driven by Riverside local time (`src/status.ts`) exists and is part of the personality.
 
 ## Brand Commitments

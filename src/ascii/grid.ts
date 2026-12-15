@@ -95,6 +95,22 @@ function edgeGlyph(g: Grid, c: number, r: number, cw: number, ch: number) {
   return s;
 }
 
+/**
+ * Fix the outlines of every shape drawn so far into explicit glyphs, so that
+ * whatever is drawn over them next (an arm, a note) doesn't grow outlines of its own.
+ */
+export function bakeEdges(g: Grid, cw: number, ch: number) {
+  const out: [number, string][] = [];
+  for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+    const i = r * g.cols + c;
+    if (!g.edges[i] || g.glyph[i]) continue;
+    const e = edgeGlyph(g, c, r, cw, ch);
+    if (e) out.push([i, e]);
+  }
+  for (const [i, e] of out) g.glyph[i] = e;
+  g.edges.fill(0);
+}
+
 /** The glyph a cell draws as: its explicit glyph, an outline stroke, or the ink ramp. */
 export function cellGlyph(g: Grid, c: number, r: number, cw: number, ch: number) {
   const i = r * g.cols + c;
