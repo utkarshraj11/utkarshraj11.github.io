@@ -99,13 +99,7 @@ a { color: inherit; }
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(var(--sky-h) - 70px),
-    rgb(0 0 0 / 0.16) calc(var(--sky-h) + 20px),
-    rgb(0 0 0 / 0.06) calc(var(--sky-h) + 90px),
-    transparent
-  );
+  /* The fade into the page is drawn in the canvas (AsciiSky.tsx), not masked here. */
 }
 .sky-canvas {
   position: absolute; inset: 0;
@@ -113,6 +107,7 @@ a { color: inherit; }
   display: block;
   opacity: 0;
   transition: opacity 500ms ease;
+  transform: translateZ(0); /* its own layer, so a scroll moves it rather than repaints it */
 }
 .sky-canvas[data-ready] { opacity: 1; }
 
@@ -127,7 +122,8 @@ a { color: inherit; }
   translate: -50% 0;
   user-select: none;
   -webkit-user-select: none;
-  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  /* The fade at both ends is drawn in the canvas (Garland.tsx), not masked here. */
+  -webkit-tap-highlight-color: transparent; /* no grey flash when an orange is tapped */
 }
 .garland-canvas {
   display: block;
@@ -174,9 +170,9 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  /* A three-letter mark in the face the sky is drawn in. */
+  font: 600 15px / 1 var(--mono);
+  letter-spacing: 0.08em;
   color: var(--text);
   text-decoration: none;
   transition: color 160ms ease;
@@ -580,6 +576,16 @@ a { color: inherit; }
   font-size: 13px;
   color: var(--muted);
 }
+
+.nowrap { white-space: nowrap; }
+.footer a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+@media (hover: hover) { .footer a:hover { color: var(--text); text-decoration-color: var(--accent); } }
 
 /* ---------- phones ---------- */
 

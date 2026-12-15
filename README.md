@@ -63,7 +63,7 @@ cd figures/token-bucket && node build.mjs     # writes public/figures/token-buck
 src/
   App.tsx              layout: sky, caption, masthead, routed page, footer
   router.tsx           hash routing ("", #blog, #blog/<slug>) and the in-site <Link>
-  theme.ts             light / dark / system, saved in localStorage (index.html applies it before paint)
+  theme.ts             dark by default; light / dark / system, saved in localStorage (index.html applies it before paint)
   components/
     AsciiSky.tsx       the sky canvas: layout and render loop (10 fps, paused off-screen)
     Garland.tsx        the garland canvas: still until the pointer passes; falling oranges

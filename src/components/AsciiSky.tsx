@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Grid, draw } from '../ascii/grid';
+import { Grid, draw, ramp } from '../ascii/grid';
 import { skyLook, type Theme } from '../sky/palette';
 import { buildRidges, shadeSky, type Ridges } from '../sky/sky';
 import type { SkyMoment } from '../sky/sun';
@@ -42,19 +42,37 @@ export function AsciiSky({ theme, moment }: { theme: Theme; moment: SkyMoment })
     const revealFrom = revealed || reducedMotion() ? -Infinity : t0;
     revealed = true;
     let raf = 0, last = 0, visible = true, fontReady = false;
+    // Hold the picture still while the page scrolls: redrawing a canvas mid-scroll
+    // is what flickers on phones, and nobody watches the clouds drift meanwhile.
+    let scrolling = false, settle = 0;
+    const onScroll = () => {
+      scrolling = true;
+      clearTimeout(settle);
+      settle = window.setTimeout(() => { scrolling = false; }, 180);
+    };
+    let fade: (x: number, y: number) => number = () => 1;
 
-    function layout() {
+    /** Size the canvas to the box. False when nothing changed, so the canvas is not cleared for nothing. */
+    function layout(force = false) {
       const rect = el.getBoundingClientRect();
-      w = Math.round(rect.width); h = Math.round(rect.height);
-      if (!w || !h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const nw = Math.round(rect.width), nh = Math.round(rect.height);
+      if (!nw || !nh || (!force && grid && nw === w && nh === h)) return false;
+      w = nw; h = nh;
+      // Full device resolution: a bitmap scaled up to a 3x phone screen shimmers
+      // under the finger as the page scrolls, worst on thin glyphs like the stars.
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.font = FONT;
       cw = ctx!.measureText('M').width || FONT_PX * 0.6;
       const cols = Math.ceil(w / cw), rows = Math.ceil(h / ch);
       grid = new Grid(cols, rows);
-      ridges = buildRidges(cols, cw, Math.max(120, h - TAIL));
+      const band = Math.max(120, h - TAIL);
+      ridges = buildRidges(cols, cw, band);
+      // The tail fades out behind the masthead.
+      const stops: [number, number][] = [[band - 70, 1], [band + 20, 0.16], [band + 90, 0.06], [h, 0]];
+      fade = (_x, y) => ramp(stops, y);
+      return true;
     }
 
     function frame(now: number) {
@@ -63,13 +81,13 @@ export function AsciiSky({ theme, moment }: { theme: Theme; moment: SkyMoment })
       const t = (now - t0) / 1000;
       shadeSky(grid, ridges, { cw, ch, t, moment: m, look });
       ctx!.clearRect(0, 0, w, h);
-      draw(ctx!, grid, { cw, ch, fontPx: FONT_PX, font: FONT, bg: look.bg, floor: look.floor, reveal: Math.min(1, (now - revealFrom) / REVEAL_MS), t });
+      draw(ctx!, grid, { cw, ch, fontPx: FONT_PX, font: FONT, bg: look.bg, floor: look.floor, reveal: Math.min(1, (now - revealFrom) / REVEAL_MS), t, fade });
     }
 
     function step(now: number) {
       raf = 0;
       if (!visible || document.hidden) return;
-      if (now - last >= 1000 / FPS - 2) { last = now; frame(now); }
+      if (!scrolling && now - last >= 1000 / FPS - 2) { last = now; frame(now); }
       raf = requestAnimationFrame(step);
     }
     const start = () => { if (!raf && fontReady && !reducedMotion()) raf = requestAnimationFrame(step); };
@@ -77,29 +95,35 @@ export function AsciiSky({ theme, moment }: { theme: Theme; moment: SkyMoment })
     redraw.current = () => { if (!raf) frame(performance.now()); };
 
     layout();
-    const ro = new ResizeObserver(() => { layout(); frame(performance.now()); });
+    const ro = new ResizeObserver(() => { if (layout()) frame(performance.now()); });
     ro.observe(el);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
     io.observe(el);
     const onVis = () => { if (document.hidden) stop(); else start(); };
     document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('scroll', onScroll, { passive: true });
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMotion = () => { if (motion.matches) { stop(); frame(performance.now()); } else start(); };
     motion.addEventListener('change', onMotion);
 
     // The grid is measured in the mono face, so wait for it before the first frame.
+    let disposed = false;
     document.fonts.load(FONT).catch(() => {}).finally(() => {
+      if (disposed) return; // unmounted while the font loaded: starting now would leak a loop
       fontReady = true;
-      layout();
+      layout(true); // re-measure the cell in the loaded face
       cv.dataset.ready = '';
       frame(performance.now());
       start();
     });
 
     return () => {
+      disposed = true;
       stop();
       ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(settle);
       motion.removeEventListener('change', onMotion);
       redraw.current = () => {};
     };

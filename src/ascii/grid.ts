@@ -101,6 +101,16 @@ export function cellGlyph(g: Grid, c: number, r: number, cw: number, ch: number)
   return g.glyph[i] ?? ((g.edges[i] && edgeGlyph(g, c, r, cw, ch)) || RAMP[Math.min(RAMP.length - 1, Math.floor(g.ink[i] * RAMP.length))]);
 }
 
+/** Linear steps through [position, value] stops. */
+export function ramp(stops: [number, number][], x: number) {
+  if (x <= stops[0][0]) return stops[0][1];
+  for (let k = 1; k < stops.length; k++) {
+    const [x1, v1] = stops[k];
+    if (x <= x1) { const [x0, v0] = stops[k - 1]; return v0 + ((v1 - v0) * (x - x0)) / (x1 - x0 || 1); }
+  }
+  return stops[stops.length - 1][1];
+}
+
 export interface DrawOptions {
   cw: number;
   ch: number;
@@ -112,6 +122,12 @@ export interface DrawOptions {
   /** 0 → 1 while the field resolves from noise on load. */
   reveal?: number;
   t?: number;
+  /**
+   * Per-cell visibility (0–1) by cell centre in px, mixed toward bg. Fades are
+   * drawn into the canvas rather than done with a CSS mask: a mask over a canvas
+   * that repaints ten times a second flickers in mobile browsers.
+   */
+  fade?: (x: number, y: number) => number;
 }
 
 /** Draw the grid. Colours are quantised and batched, so a frame is a handful of fillStyle changes. */
@@ -131,8 +147,10 @@ export function draw(ctx: CanvasRenderingContext2D, g: Grid, o: DrawOptions) {
       if (reveal < thr - 0.2) continue;
       if (reveal < thr) { glyph = RAMP[Math.floor(hash(c, r, Math.floor((o.t ?? 0) * 18)) * 4)]; ink *= 0.5; }
     }
+    const vis = o.fade ? o.fade((c + 0.5) * cw, (r + 0.5) * ch) : 1;
+    if (vis <= 0.02) continue;
     if (!glyph) glyph = cellGlyph(g, c, r, cw, ch);
-    const a = floor + (1 - floor) * Math.pow(Math.min(1, ink), 0.7);
+    const a = vis * (floor + (1 - floor) * Math.pow(Math.min(1, ink), 0.7));
     const q = (k: number) => Math.round((bg[k] + (g.rgb[i * 3 + k] - bg[k]) * a) / 5) * 5;
     const key = (Math.min(255, q(0)) << 16) | (Math.min(255, q(1)) << 8) | Math.min(255, q(2));
     let code = codeOf.get(glyph);

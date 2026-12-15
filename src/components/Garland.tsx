@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Grid, draw } from '../ascii/grid';
+import { Grid, draw, ramp } from '../ascii/grid';
 import { garlandLook, type Theme } from '../sky/palette';
 import { buildGarland, fruitAt, shadeGarland, type Drop, type Garland as Model, type Wind } from '../sky/garland';
 
@@ -35,11 +35,17 @@ export function Garland({ theme, month }: { theme: Theme; month: number }) {
     const drops: Drop[] = [];
     const picked = new Set<number>();
 
-    function layout() {
+    let fade: (x: number, y: number) => number = () => 1;
+
+    /** Size the canvas to the box. False when nothing changed, so the canvas is not cleared for nothing. */
+    function layout(force = false) {
       const rect = el.getBoundingClientRect();
-      w = Math.round(rect.width); h = Math.round(rect.height);
-      if (!w || !h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const nw = Math.round(rect.width), nh = Math.round(rect.height);
+      if (!nw || !nh || (!force && grid && nw === w && nh === h)) return false;
+      w = nw; h = nh;
+      // Full device resolution: a bitmap scaled up to a 3x phone screen shimmers
+      // under the finger as the page scrolls, worst on thin glyphs like the stars.
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.font = FONT;
@@ -47,6 +53,10 @@ export function Garland({ theme, month }: { theme: Theme; month: number }) {
       grid = new Grid(Math.ceil(w / cw), Math.ceil(h / ch));
       model = buildGarland(w, h, live.current.month);
       drops.length = 0; picked.clear();
+      // Both ends dissolve into the page.
+      const stops: [number, number][] = [[0, 0], [w * 0.09, 1], [w * 0.91, 1], [w, 0]];
+      fade = x => ramp(stops, x);
+      return true;
     }
 
     function frame(now: number) {
@@ -54,7 +64,7 @@ export function Garland({ theme, month }: { theme: Theme; month: number }) {
       const look = live.current.look;
       shadeGarland(grid, model, { cw, ch, t: (now - t0) / 1000, look, wind, picked, drops });
       ctx!.clearRect(0, 0, w, h);
-      draw(ctx!, grid, { cw, ch, fontPx: FONT_PX, font: FONT, bg: look.bg, floor: look.floor });
+      draw(ctx!, grid, { cw, ch, fontPx: FONT_PX, font: FONT, bg: look.bg, floor: look.floor, fade });
     }
 
     // Animate only while something is moving; otherwise the garland is a still picture.
@@ -99,19 +109,22 @@ export function Garland({ theme, month }: { theme: Theme; month: number }) {
       kick();
     }
 
-    rebuild.current = () => { layout(); frame(performance.now()); };
-    const ro = new ResizeObserver(() => { layout(); frame(performance.now()); });
+    rebuild.current = () => { layout(true); frame(performance.now()); };
+    const ro = new ResizeObserver(() => { if (layout()) frame(performance.now()); });
     ro.observe(el);
     cv.addEventListener('pointermove', onMove);
     cv.addEventListener('click', onClick);
+    let disposed = false;
     document.fonts.load(FONT).catch(() => {}).finally(() => {
+      if (disposed) return;
       fontReady = true;
-      layout();
+      layout(true);
       frame(performance.now());
       cv.dataset.ready = '';
     });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       cv.removeEventListener('pointermove', onMove);

@@ -50,7 +50,7 @@ export function App() {
           <span className="sky-caption-season">{grove(moment)}</span>
         </p>
         <header className="masthead">
-          <Link className="wordmark" to="" aria-current={route.page === 'home' ? 'page' : undefined}>utkarsh raj</Link>
+          <Link className="wordmark" to="" aria-label={`${NAME}, home`} aria-current={route.page === 'home' ? 'page' : undefined}>UTK</Link>
           <nav className="nav" aria-label="Site">
             <Link className="nav-link" to="#blog" aria-current={route.page === 'blog' && !slug ? 'page' : undefined}>blog</Link>
             <a className="nav-link" href={LINKS.resume} download>résumé<DownArrow className="nav-icon" /></a>
@@ -63,7 +63,10 @@ export function App() {
         <Garland theme={theme} month={moment.month} />
         <footer className="footer">
           <span>© {new Date().getFullYear()} {NAME}</span>
-          <span>Drawn in characters, live from Riverside</span>
+          <span>
+            Drawn in characters, live from Riverside ·{' '}
+            <span className="nowrap">inspired by <a href="https://unvalley.me/" target="_blank" rel="noopener">unvalley.me</a></span>
+          </span>
         </footer>
       </div>
     </>

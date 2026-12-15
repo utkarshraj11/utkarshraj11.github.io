@@ -26,7 +26,11 @@ export function buildGarland(W: number, H: number, month: number): Garland {
   const ripe = month >= 10 || month <= 3;
   const blossom = month === 2 || month === 3;
   const env = (x: number) => Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, x / W)))), 0.55);
-  const vineY = (x: number) => H * 0.34 + Math.sin((x / W) * Math.PI * 2.6 + 0.6) * H * 0.09 + Math.sin((x / W) * Math.PI * 6.2) * H * 0.03;
+  // Narrow screens get smaller foliage, so the garland keeps its airiness; the
+  // fruit does not shrink with it, or it drops below the few rows of characters
+  // it needs to read as round.
+  const k = Math.min(1, Math.max(0.62, W / 900));
+  const vineY = (x: number) => H * 0.38 + Math.sin((x / W) * Math.PI * 2.6 + 0.6) * H * 0.09 + Math.sin((x / W) * Math.PI * 6.2) * H * 0.03;
   let id = 1;
   const stems: Stem[] = [], leaves: Leaf[] = [], fruits: Fruit[] = [], blooms: Bloom[] = [];
 
@@ -37,13 +41,16 @@ export function buildGarland(W: number, H: number, month: number): Garland {
   const tangent = (x: number) => Math.atan2(vineY(x + 3) - vineY(x - 3), 6);
 
   const addLeaf = (x: number, y: number, a: number, scale: number) => {
-    const len = (52 + rand() * 34) * scale;
+    let len = (52 + rand() * 34) * scale * k;
+    // Keep the tip inside the band rather than cut flat by the canvas edge.
+    const sa = Math.sin(a), room = sa < 0 ? y - 3 : H - 3 - y;
+    if (Math.abs(sa) * len > room) len = Math.max(len * 0.55, room / Math.max(0.2, Math.abs(sa)));
     leaves.push({ x: x + Math.cos(a) * len * 0.5, y: y + Math.sin(a) * len * 0.5, a, len, wid: len * (0.42 + rand() * 0.1), id: id++ });
   };
 
   // Leaves along the vine, alternating sides.
   let side = 1;
-  for (let x = W * 0.03; x < W * 0.97; x += 13 + rand() * 10) {
+  for (let x = W * 0.03; x < W * 0.97; x += (13 + rand() * 10) * (0.7 + 0.3 * k)) {
     const e = env(x);
     if (rand() > e * 1.25) continue;
     side = -side;
@@ -51,13 +58,17 @@ export function buildGarland(W: number, H: number, month: number): Garland {
   }
 
   // Sprigs: fruit hanging down, blossom reaching up.
-  for (let x = W * 0.06 + rand() * 30; x < W * 0.94; x += 95 + rand() * 60) {
+  for (let x = W * 0.06 + rand() * 30; x < W * 0.94; x += (95 + rand() * 60) * k) {
     const e = env(x);
     if (e < 0.3) continue;
     const down = rand() < (ripe ? 0.62 : 0.5);
     const a0 = (down ? Math.PI / 2 : -Math.PI / 2) + (rand() - 0.5) * 0.9;
-    const len = (20 + rand() * 22) * e;
     const x0 = x, y0 = vineY(x);
+    const fruiting = down && (ripe || rand() < 0.7);
+    const fr = (ripe ? 28 + rand() * 8 : 15 + rand() * 5) * (0.85 + 0.15 * e);
+    let len = (20 + rand() * 22) * e * (0.6 + 0.4 * k);
+    // A hanging orange must fit above the bottom edge, whole.
+    if (fruiting) len = Math.max(4, Math.min(len, (H - 3 - y0 - fr * 1.8) / Math.max(0.5, Math.sin(a0))));
     const bend = (rand() - 0.5) * 0.8;
     const pts: [number, number][] = [];
     for (let k = 0; k <= 6; k++) {
@@ -68,13 +79,13 @@ export function buildGarland(W: number, H: number, month: number): Garland {
     const [ex, ey] = pts[pts.length - 1];
     addLeaf(pts[2][0], pts[2][1], a0 - (0.9 + rand() * 0.4), 0.5 + 0.4 * e);
     addLeaf(pts[4][0], pts[4][1], a0 + (0.9 + rand() * 0.4), 0.5 + 0.4 * e);
-    if (down && (ripe || rand() < 0.7)) {
-      const r = (ripe ? 26 + rand() * 10 : 14 + rand() * 6) * (0.65 + 0.35 * e);
-      fruits.push({ x: ex + Math.cos(a0) * r * 0.8, y: ey + Math.sin(a0) * r * 0.8, r, ripe, id: id++ });
+    if (fruiting) {
+      const fy = Math.min(ey + Math.sin(a0) * fr * 0.8, H - 2 - fr);
+      fruits.push({ x: ex + Math.cos(a0) * fr * 0.8, y: fy, r: fr, ripe, id: id++ });
     } else if (!down || blossom) {
       const n = blossom ? 3 : 1 + (rand() < 0.5 ? 1 : 0);
       for (let k = 0; k < n; k++) {
-        blooms.push({ x: ex + (rand() - 0.5) * 22, y: ey + (rand() - 0.5) * 12, r: 13 + rand() * 6, rot: rand() * Math.PI, id: id++ });
+        blooms.push({ x: ex + (rand() - 0.5) * 22, y: ey + (rand() - 0.5) * 12, r: (13 + rand() * 6) * (0.75 + 0.25 * k), rot: rand() * Math.PI, id: id++ });
       }
     } else {
       addLeaf(ex, ey, a0, 0.6);
@@ -171,7 +182,8 @@ export function shadeGarland(g: Grid, gl: Garland, f: GarlandFrame) {
       const peel = 0.08 * (fbm(px / 4, py / 4, fr.id, 2) - 0.5);
       let col: RGB = fr.ripe ? mix(L.orange, L.orangeLit, lam) : mix(L.leafShade, L.unripe, lam);
       if (fr.ripe) col = mix(col, L.shine, Math.pow(lam, 14) * 0.9);
-      g.put(i, col, (0.38 + 0.62 * lam + peel) * fadeIn, fr.id);
+      // A dense floor on the shadow side keeps the silhouette round; shade with colour instead.
+      g.put(i, col, (0.56 + 0.44 * lam + peel) * fadeIn, fr.id);
     });
   };
   const falling = new Map(f.drops.map(d => [d.fruit.id, d]));

@@ -50,10 +50,10 @@ typography:
     lineHeight: 1.3
     letterSpacing: "-0.015em"
   wordmark:
-    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "18px"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "15px"
     fontWeight: 600
-    letterSpacing: "-0.02em"
+    letterSpacing: "0.08em"
   body:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "16px"
@@ -199,7 +199,7 @@ Field colours live in `src/sky/palette.ts`, not in CSS. Every glyph is drawn as 
 ### Named Rules
 **The Colour-Lives-Outside Rule.** Hue belongs to the character fields, the sky above and the garland below. The column between them is ink and stone; the orange accent appears only as a ring, caret, underline or selection.
 
-**The Fade-To-Ground Rule.** Faint ink sits close to the page ground, the sky's tail is masked into the page behind the masthead (opaque to 70px above the band's foot, then 16%, 6%, gone), and the garland fades out at both ends. Nothing in a field ends on a hard edge.
+**The Fade-To-Ground Rule.** Faint ink sits close to the page ground, the sky's tail fades into the page behind the masthead (opaque to 70px above the band's foot, then 16%, 6%, gone), and the garland fades out at both ends. Nothing in a field ends on a hard edge. Fades are drawn into the canvas, never a CSS mask: a mask over a canvas that repaints ten times a second flickers in mobile browsers.
 
 ## Typography
 
@@ -213,7 +213,7 @@ Field colours live in `src/sky/palette.ts`, not in CSS. Every glyph is drawn as 
 - **Display** (600, clamp(26px, 5vw, 32px), 1.18, -0.025em, balanced): post titles only.
 - **Headline** (600, 26px, 1.2, -0.02em): page titles on the blog index and error pages.
 - **Title** (600, 20px, 1.3, -0.015em): prose h2; prose h3 steps down to 17px.
-- **Wordmark** (600, 18px, -0.02em, lowercase): the site name in the masthead.
+- **Wordmark** (JetBrains Mono 600, 15px, 0.08em, uppercase): the three-letter mark "UTK" in the masthead. The full name lives once, beside the portrait.
 - **Body** (400, 16px, 1.6): the page default and the bio. On the home page the name is body size at 500; identity is not shouted.
 - **Body Prose** (400, 16.5px, 1.72): post text, within the 40rem column.
 - **Row** (400, 15px, 24px line): list rows; detail bodies step to 14.5px / 1.65.
@@ -258,13 +258,13 @@ Lines are thin and mostly dotted: the 1.5px dotted leader is the site's signatur
 ## Components
 
 ### Navigation
-Lowercase, text-only, and quiet. The wordmark ("utkarsh raj", 18px / 600) sits left; right are "blog", "résumé" with a down-arrow, and the theme picker, 20px apart (16px on phones). Links rest in Stone Muted at 14px and turn Ink on hover; the current page is Ink. The wordmark does the reverse, dimming to Stone Muted on hover. Colour transitions are 160ms ease.
+Lowercase, text-only, and quiet. The wordmark ("UTK", mono 15px / 600, labelled "Utkarsh Raj, home" for screen readers) sits left; right are "blog", "résumé" with a down-arrow, and the theme picker, 20px apart (16px on phones). Links rest in Stone Muted at 14px and turn Ink on hover; the current page is Ink. The wordmark does the reverse, dimming to Stone Muted on hover. Colour transitions are 160ms ease.
 
 ### Rows (signature)
 The site's list primitive: `label ······ note`. Label in Ink Soft, note in Stone Muted (mono for dates), leader dotted in Stone Faint. On hover the label goes Ink, the note Ink Soft, the leader Stone Muted. Three kinds: in-site link rows, external rows ending in a 9px out-arrow or down-arrow, and detail rows (native `<details>`) ending in a chevron that turns 180 degrees while the body expands in place (320ms on the expo-out curve). An open detail row keeps its label in Ink. Section heads above rows are muted 14px titles with an optional right-aligned aside link ("All posts").
 
 ### Theme Picker
-A nav-styled button reading the current choice ("system", "light", "dark") with a chevron, opening a native popover menu: Paper Surface, 12px radius, Lifted shadow plus ring, 4px padding. Options are 36px tall with a 10px ring-and-dot radio and, for "system", the resolved theme as a muted hint. Opens with a 4px drop and fade (150ms).
+A nav-styled button reading the current choice ("system", "light", "dark"; a first visit is "dark") with a chevron, opening a native popover menu: Paper Surface, 12px radius, Lifted shadow plus ring, 4px padding. Options are 36px tall with a 10px ring-and-dot radio and, for "system", the resolved theme as a muted hint. Opens with a 4px drop and fade (150ms).
 
 ### Avatar and Status Bubble
 A 44px circle (portrait, or "UR" initials on Chip Stone). Hover, focus or tap raises a pill speech bubble up and to the right saying what Utkarsh is probably doing by Riverside time, with a small animated mono frame. The two trailing dots and the pill pop in sequence (0, 50, 100ms) on a slight-overshoot curve.
@@ -281,7 +281,7 @@ Paper Surface, a 1px hairline outline, 10px radius, 14px by 16px padding, 13px m
 ### Character Fields (signature)
 Both are canvases, decorative and `aria-hidden`, rendered by `src/ascii/grid.ts`: a scene shades every cell with a colour and an amount of ink; drawing maps ink to the ramp `. : + * x o % # @`, tints the glyph over the page ground, and draws `/ \ | - _` strokes along the outlines of shapes that ask for them (and along stems and leaf midribs). Type is JetBrains Mono 500 at 9px.
 
-- **Sky** (`src/sky/sky.ts`, `AsciiSky.tsx`): every cell is filled. Slow haze and drifting clouds vary the density; the sun is a dense core with a halo; at night, stars (`. + *`, twinkling) and the moon at its real phase. The range is built from overlapping peaks with jagged detail and thins downhill. The sky resolves from noise once per visit (1.4s), then runs at 10fps, pausing when off-screen or hidden. The caption under it carries the same information as text.
+- **Sky** (`src/sky/sky.ts`, `AsciiSky.tsx`): every cell is filled. Slow haze and drifting clouds vary the density; the sun is a dense core with a halo; at night, stars (`. + *`, twinkling) and the moon at its real phase. The range is built from overlapping peaks with jagged detail and thins downhill. The sky resolves from noise once per visit (1.4s), then runs at 10fps, pausing when off-screen or hidden and holding still while the page scrolls (redrawing a canvas mid-scroll flickers on phones). Canvases draw at the full device pixel ratio. The caption under it carries the same information as text.
 - **Garland** (`src/sky/garland.ts`, `Garland.tsx`): a vine of leaves with sprigs that end in hanging oranges or blossom, thinning toward both ends. It is a still picture until the pointer passes: leaves sway near it, and a click on an orange drops it (it falls out of the frame and grows back over about six seconds).
 
 ## Do's and Don'ts
