@@ -1,6 +1,6 @@
 # Utkarsh Raj — portfolio
 
-Personal site and blog, deployed to GitHub Pages. One quiet column between two pictures drawn in characters, the way an image is turned into ASCII: above it, Riverside's sky as it is right now (the real sun or moon, clouds, stars, golden hour) over the San Bernardino range; below it, a citrus garland of leaves, navel oranges and blossom that follows the season. Move the pointer across the garland and the leaves sway; click an orange and it drops, then grows back.
+Personal site and blog, deployed to GitHub Pages. One quiet column between two pictures drawn in characters, the way an image is turned into ASCII: above it, a record player. Press play and the arm swings over, the platter spins up, and an original lo-fi tune, synthesised live in the browser, unfurls from the needle as a staff carrying its notes across the page. Below it, a citrus garland of leaves, navel oranges and blossom that follows the season. Move the pointer across the garland and the leaves sway; click an orange and it drops, then grows back.
 
 React 19 · TypeScript · Vite · pnpm. No UI framework, no CSS framework, no runtime dependencies beyond React.
 
@@ -61,11 +61,11 @@ cd figures/token-bucket && node build.mjs     # writes public/figures/token-buck
 
 ```
 src/
-  App.tsx              layout: sky, caption, masthead, routed page, footer
+  App.tsx              layout: record player, caption with the play button, masthead, routed page, footer
   router.tsx           hash routing ("", #blog, #blog/<slug>) and the in-site <Link>
   theme.ts             dark by default; light / dark / system, saved in localStorage (index.html applies it before paint)
   components/
-    AsciiSky.tsx       the sky canvas: layout and render loop (10 fps, paused off-screen)
+    Turntable.tsx      the header canvas: platter, arm and staff, 24 fps while playing, still otherwise
     Garland.tsx        the garland canvas: still until the pointer passes; falling oranges
     Home.tsx           avatar + bio, Experience / Projects / Writing
     Rows.tsx           Section, LinkRow ("label ····· note"), DetailRow (opens in place)
@@ -74,11 +74,14 @@ src/
     Blog.tsx           blog index, post view, not-found and error states
   ascii/
     grid.ts            the image-to-ASCII renderer: shaded cells → density glyphs, outline strokes, batched drawing
+  vinyl/
+    tune.ts            "Navel Grove": an original 8-bar tune in Web Audio (keys, bass, kit, crackle, wow)
+    deck.ts            the turntable scene (pure): plinth, record, tonearm, the staff and its notes
+    player.ts          one shared player for the header and the play button
   sky/
-    sun.ts             sun position and moon phase over Riverside, the clock, "golden hour" etc.
+    sun.ts             Riverside time for the caption, and the month for the garland
     moment.ts          one shared "now", refreshed every 30 s
-    palette.ts         colours by theme and sun altitude
-    sky.ts             the sky scene (pure): gradient, haze, clouds, sun/moon, stars, the range
+    palette.ts         colours for the turntable and the garland, by theme
     garland.ts         the garland scene (pure): vine, leaves, oranges, blossom
   status.ts            the avatar bubble's schedule, by Riverside time
   content.ts           links, work, projects
@@ -92,14 +95,15 @@ figures/               sources for interactive figures in public/figures/
 
 Put a square photo at `public/portrait.jpg` and rebuild: the avatar uses it (detected at build time in `vite.config.ts`). Until then it shows initials.
 
-### The sky and the garland
+### The record player and the garland
 
 Both are drawn by `src/ascii/grid.ts`. A scene shades every cell of a fine grid (JetBrains Mono at 9px) with a colour and an amount of ink. Drawing turns ink into a glyph from the ramp `. : + * x o % # @`, tints it over the page colour, and draws `/ \ | - _` along the outlines of shapes that want them. Colours are quantised and batched, so a frame costs a handful of `fillStyle` changes.
 
-- **Sun and moon:** placed by azimuth (east on the left, looking south) and altitude, from a low-precision solar formula (`sun.ts`). The moon is drawn at its real phase, with stars at night.
-- **Sky colour:** interpolated from keyframes by sun altitude (`palette.ts`), so it moves through night, blue hour, sunrise, golden hour and day.
-- **Seasons:** the far peaks carry snow December–March. The garland has ripe navel oranges November–April, blossom in March and April, and small green fruit in summer.
-- **Motion:** on first load the sky resolves out of flickering noise; it then drifts at 10 fps and stops when off-screen or the tab is hidden. The garland only animates while the pointer is moving over it or an orange is falling. With reduced motion both are still pictures.
+- **The deck:** seen from the front and a little above. The record is dense and dark against quiet wood, with a navel-orange label; a still bow-tie of light sits on the grooves while the grain and the label's print turn under it.
+- **The tune:** nothing is downloaded. Electric-piano chords (F major, ii–V turns), a round bass, a soft swung kit, vinyl crackle and a slow wow are synthesised with Web Audio on the first press of play. Starting drops the needle with a thump and brings the pitch up to speed; pausing lets it wind down, and the next play resumes at the following bar.
+- **The notes:** every melody note, as it sounds, leaves the needle as a character note (`@` head, `|` stem, `\` flag for eighths, `o` for long notes) riding a five-line staff that swells with the music's loudness.
+- **Seasons:** the garland has ripe navel oranges November–April, blossom in March and April, and small green fruit in summer.
+- **Motion:** on first load the deck resolves out of flickering noise. While playing it draws at 24 fps, holds still while the page scrolls, and stops drawing when the tab is hidden (the music plays on). Stopped, it is a still picture. The garland only animates while the pointer is moving over it or an orange is falling. With reduced motion the platter does not spin and notes are laid along a still staff.
 
 ### Status bubble
 
@@ -114,6 +118,6 @@ Both are drawn by `src/ascii/grid.ts`. A scene shades every cell of a fine grid 
 
 ## Design
 
-- **Type:** Schibsted Grotesk (variable, 400–900) for everything you read; JetBrains Mono only for the sky, dates and code. Both are self-hosted from Google Fonts (SIL Open Font License).
-- **Colour:** neutral stone grounds (`#f8f7f4` light, `#151412` dark) with three text steps. Colour lives in the sky: citrus greens, navel orange, dusk-violet ridge. The navel-orange accent appears only in focus rings, link underlines on hover and text selection.
+- **Type:** Schibsted Grotesk (variable, 400–900) for everything you read; JetBrains Mono only for the drawings, the caption, dates and code. Both are self-hosted from Google Fonts (SIL Open Font License).
+- **Colour:** neutral stone grounds (`#f8f7f4` light, `#151412` dark) with three text steps. Colour lives in the drawings: wood, a navel-orange label, gold notes with the odd rose and teal one, citrus greens. The navel-orange accent appears only in focus rings, link underlines on hover and text selection.
 - **Layout:** a 40rem column. Lists are `label ····· note` rows with a dotted leader; on phones they stack.

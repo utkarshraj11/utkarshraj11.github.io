@@ -1,24 +1,29 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { AsciiSky } from './components/AsciiSky';
 import { Blog } from './components/Blog';
 import { Home } from './components/Home';
 import { Garland } from './components/Garland';
-import { DownArrow } from './components/Icons';
+import { DownArrow, PauseIcon, PlayIcon } from './components/Icons';
 import { ThemePicker } from './components/ThemePicker';
+import { Turntable } from './components/Turntable';
 import { LINKS } from './content';
 import { findPost } from './posts';
 import { Link, useRoute } from './router';
 import { useMoment } from './sky/moment';
-import type { SkyMoment } from './sky/sun';
 import { useTheme } from './theme';
+import { toggle, tune, usePlaying } from './vinyl/player';
 
 const NAME = 'Utkarsh Raj';
 
-/** What the grove is doing this month (navel oranges ripen in winter, blossom in early spring). */
-function grove(m: SkyMoment) {
-  if (m.month === 2 || m.month === 3) return 'orange blossom';
-  if (m.month >= 10 || m.month <= 1) return 'navel oranges in season';
-  return 'fruit ripening';
+/** The record's one control. The deck in the header answers to clicks too. */
+function PlayButton() {
+  const playing = usePlaying();
+  return (
+    <button type="button" className="play" aria-pressed={playing} onClick={toggle}>
+      {playing ? <PauseIcon className="play-icon" /> : <PlayIcon className="play-icon" />}
+      <span>{playing ? 'pause' : 'play'}</span>
+      <span className="play-title"> · {tune.title.toLowerCase()}</span>
+    </button>
+  );
 }
 
 export function App() {
@@ -43,12 +48,12 @@ export function App() {
   return (
     <>
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.querySelector<HTMLElement>('[data-page-heading]')?.focus(); }}>Skip to content</a>
-      <AsciiSky theme={theme} moment={moment} />
+      <Turntable theme={theme} />
       <div className="column">
-        <p className="sky-caption">
-          <span>{moment.clock} in Riverside · {moment.label}</span>
-          <span className="sky-caption-season">{grove(moment)}</span>
-        </p>
+        <div className="deck-caption">
+          <PlayButton />
+          <span className="deck-clock">{moment.clock} in Riverside</span>
+        </div>
         <header className="masthead">
           <Link className="wordmark" to="" aria-label={`${NAME}, home`} aria-current={route.page === 'home' ? 'page' : undefined}>UTK</Link>
           <nav className="nav" aria-label="Site">
@@ -64,7 +69,7 @@ export function App() {
         <footer className="footer">
           <span>© {new Date().getFullYear()} {NAME}</span>
           <span>
-            Drawn in characters, live from Riverside ·{' '}
+            Drawn in characters, played in your browser ·{' '}
             <span className="nowrap">inspired by <a href="https://unvalley.me/" target="_blank" rel="noopener">unvalley.me</a></span>
           </span>
         </footer>

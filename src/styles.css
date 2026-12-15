@@ -19,8 +19,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
 
-  --sky-h: 300px;
-  --sky-tail: 150px;
+  --deck-h: 280px;
   --col: 40rem;
   --gutter: 24px;
 
@@ -88,20 +87,18 @@ a { color: inherit; }
 }
 .skip:focus-visible { transform: none; }
 
-/* ---------- the character sky ---------- */
+/* ---------- the record player ---------- */
 
-.sky {
+.deck {
   position: relative;
-  /* The sky band, plus a tail that fades out behind the masthead (TAIL in AsciiSky.tsx). */
-  height: calc(var(--sky-h) + var(--sky-tail));
-  margin-bottom: calc(-1 * var(--sky-tail));
+  height: var(--deck-h);
   overflow: hidden;
-  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  /* The fade into the page is drawn in the canvas (AsciiSky.tsx), not masked here. */
+  -webkit-tap-highlight-color: transparent;
+  /* The fade at the right edge is drawn in the canvas (Turntable.tsx), not masked here. */
 }
-.sky-canvas {
+.deck-canvas {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   display: block;
@@ -109,7 +106,7 @@ a { color: inherit; }
   transition: opacity 500ms ease;
   transform: translateZ(0); /* its own layer, so a scroll moves it rather than repaints it */
 }
-.sky-canvas[data-ready] { opacity: 1; }
+.deck-canvas[data-ready] { opacity: 1; }
 
 /* ---------- the garland ---------- */
 
@@ -147,15 +144,40 @@ a { color: inherit; }
   from { opacity: 0.15; transform: translateY(10px); }
 }
 
-.sky-caption {
+.deck-caption {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
   flex-wrap: wrap;
-  margin: 10px 0 0;
+  margin: 4px 0 0;
   font: 400 11.5px / 1.5 var(--mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* The record's control: quiet like the caption around it, the icon in the label's orange. */
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-left: -8px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font: inherit;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.play-icon { color: var(--accent); flex: none; }
+.play-title { color: var(--muted); margin-left: -4px; }
+.play[aria-pressed='true'] .play-icon { animation: spin-hint 2.4s ease-in-out infinite; }
+@keyframes spin-hint { 50% { opacity: 0.55; } }
+@media (hover: hover) {
+  .play:hover { color: var(--text); background: var(--chip); }
 }
 
 .masthead {
@@ -590,7 +612,7 @@ a { color: inherit; }
 /* ---------- phones ---------- */
 
 @media (max-width: 640px) {
-  :root { --sky-h: 210px; --gutter: 20px; }
+  :root { --deck-h: 200px; --gutter: 20px; }
   .garland { height: 160px; margin-top: 64px; }
   .masthead { margin-top: 20px; }
   .nav { gap: 16px; }
@@ -612,22 +634,23 @@ a { color: inherit; }
   .row-icon { grid-column: 2; grid-row: 1 / span 2; }
 }
 
-@media (max-width: 380px) {
-  .sky-caption-season { display: none; }
+@media (max-width: 360px) {
+  .play-title { display: none; }
 }
 
 /* ---------- motion preferences ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .column { animation: none; }
-  .sky-canvas, .garland-canvas, .bubble-body, .bubble-dot, .theme-menu, .row-chevron, .theme-chevron { transition: none !important; }
+  .play[aria-pressed='true'] .play-icon { animation: none; }
+  .deck-canvas, .garland-canvas, .bubble-body, .bubble-dot, .theme-menu, .row-chevron, .theme-chevron { transition: none !important; }
   .detail::details-content { transition: none; }
 }
 
 /* ---------- print ---------- */
 
 @media print {
-  .sky, .garland, .sky-caption, .nav, .skip, .back, .post-end, .footer { display: none !important; }
+  .deck, .garland, .deck-caption, .nav, .skip, .back, .post-end, .footer { display: none !important; }
   :root { --bg: #fff; --text: #000; --text-2: #222; --muted: #555; }
   .column { animation: none; max-width: none; }
   .detail::details-content { block-size: auto; content-visibility: visible; }

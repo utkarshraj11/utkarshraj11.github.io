@@ -1,6 +1,6 @@
 ---
 name: Utkarsh Raj
-description: A quiet one-column index under a living ASCII sky over Riverside, CA.
+description: A quiet one-column index under a record player drawn in characters, which plays an original tune on request.
 colors:
   stone-ground: "#f8f7f4"
   paper-surface: "#ffffff"
@@ -20,10 +20,10 @@ colors:
   night-hairline: "#2c2a26"
   night-chip: "#2a2824"
   navel-glow: "#ff9a45"
-  field-sky-zenith: "#4f9bd6"
-  field-sky-horizon: "#9fcbe6"
-  field-dusk-ridge: "#5d5596"
-  field-sun: "#f08a1c"
+  deck-wood: "#94683f"
+  deck-vinyl: "#2a2b33"
+  deck-label: "#d0620b"
+  deck-note: "#b87912"
   garland-orange: "#d0620b"
   garland-orange-lit: "#f08a22"
   garland-leaf-lit: "#6c9256"
@@ -157,11 +157,11 @@ components:
 
 **Creative North Star: "The Grove Ledger"**
 
-A ledger page between a sky and a garland. The page itself is stone and ink: one 40rem column, a 44px avatar and two lines of identity, a short bio, then lists of dotted-leader rows. Every colour the site owns lives outside that page, in two character fields drawn in JetBrains Mono the way an image is turned into ASCII: each cell of a fine grid gets a glyph from a density ramp (`. : + * x o % # @`), tinted by the colour shaded behind it. Above the column, Riverside's sky as it is right now (the real sun or moon, clouds, stars, golden hour, dusk) over the San Bernardino range; below it, a citrus garland of leaves, navel oranges and blossom that follows the season. The sky dissolves into the page behind the masthead; the garland fades out at both ends.
+A ledger page between a record player and a garland. The page itself is stone and ink: one 40rem column, a 44px avatar and two lines of identity, a short bio, then lists of dotted-leader rows. Every colour the site owns lives outside that page, in two character fields drawn in JetBrains Mono the way an image is turned into ASCII: each cell of a fine grid gets a glyph from a density ramp (`. : + * x o % # @`), tinted by the colour shaded behind it. Above the column, a turntable seen from the front and a little above: press play and the arm swings over, the platter spins up, and an original tune synthesised in the browser unfurls from the needle as a five-line staff carrying its notes across the page. Below it, a citrus garland of leaves, navel oranges and blossom that follows the season. The staff dissolves at the right edge; the garland fades out at both ends.
 
-The system is quiet by construction. Hierarchy comes from three steps of stone-gray ink and a single weight change (400 to 600), not from size jumps, colour blocks or cards. There is no hero, no tagline, no CTA button, no project card; the person is a row of text, and the work is rows of text. Motion is equally spare: the sky resolves from noise once per visit and drifts at 10fps; the garland is still until the pointer passes (leaves sway; a click drops an orange, which grows back). The column settles in once. Reduced motion gets still pictures.
+The system is quiet by construction. Hierarchy comes from three steps of stone-gray ink and a single weight change (400 to 600), not from size jumps, colour blocks or cards. There is no hero, no tagline, no CTA button, no project card; the person is a row of text, and the work is rows of text. Motion is equally spare: the deck resolves from noise once per visit and moves only while its record plays; the garland is still until the pointer passes (leaves sway; a click drops an orange, which grows back). The column settles in once. Reduced motion gets still pictures.
 
-The look and structure follow the user's pinned reference, unvalley.me, as an original take: what makes it this site is Riverside, its citrus and its actual time of day.
+The look and structure follow the user's pinned reference, unvalley.me, as an original take: what makes it this site is Riverside, its citrus, its actual time of day, and a record that plays an original tune when asked.
 
 **Key Characteristics:**
 - One centred column (40rem plus 24px gutters) on a neutral stone ground, light and dark.
@@ -172,13 +172,13 @@ The look and structure follow the user's pinned reference, unvalley.me, as an or
 
 ## Colors
 
-A stone-and-ink page in two themes, with all hue concentrated in the two character fields: the sky above the column and the garland below it.
+A stone-and-ink page in two themes, with all hue concentrated in the two character fields: the record player above the column and the garland below it.
 
 ### Primary
 - **Navel Ink** (`navel-ink`, light) / **Navel Glow** (`navel-glow`, dark): the navel orange of the grove, darkened in light mode for text contrast. Used only for focus rings, the text caret, a link underline on hover, and (at low alpha) the text selection. It is never a fill, a button, or a heading colour.
 
 ### Neutral
-- **Stone Ground** (`stone-ground` / `night-ground`): the page. A warm-neutral near-white by day, a warm near-black by night. The field's distant land and the sky wash fade into exactly this value.
+- **Stone Ground** (`stone-ground` / `night-ground`): the page. A warm-neutral near-white by day, a warm near-black by night. Faint glyphs in both fields fade into exactly this value.
 - **Paper Surface** (`paper-surface` / `night-surface`): raised surfaces only: theme menu, speech bubble, code blocks, skip link.
 - **Ink** (`ink` / `night-ink`): names, headings, current nav, links in running text, hovered row labels.
 - **Ink Soft** (`ink-soft` / `night-ink-soft`): body copy, bio, prose, row labels at rest.
@@ -189,17 +189,19 @@ A stone-and-ink page in two themes, with all hue concentrated in the two charact
 
 ### Tertiary: the character fields
 Field colours live in `src/sky/palette.ts`, not in CSS. Every glyph is drawn as its shaded colour mixed over the page ground by its ink (`floor + (1 − floor) · ink^0.7`), so faint cells sit close to the page and dense cells carry full colour. The frontmatter records the light-theme day values.
-- **Sky Zenith / Sky Horizon** (`field-sky-zenith`, `field-sky-horizon`): interpolated from six keyframes by the sun's altitude, so the sky moves through night, blue hour, sunrise, golden hour and day; clouds and the lit cloud edge come from the same keys.
-- **Field Dusk Ridge** (`field-dusk-ridge`): the San Bernardino range, darker than the sky so it reads as a silhouette; snow on the high peaks December–March; darkens toward a night tint after dark.
+- **Deck Wood** (`deck-wood`): the plinth, drawn sparse (`. : +`) so the record carries the picture; its front face is layered `=` in a darker wood.
+- **Deck Vinyl** (`deck-vinyl`): the record, dense (`% # @`), with a still bow-tie of sheen on the grooves.
+- **Deck Label** (`deck-label`): the record's label, the garland's navel orange, so the two drawings rhyme.
+- **Deck Note** (`deck-note`): the staff and most notes, gold; one note in seven is rose and one is teal.
 - **Field Sun** (`field-sun`): the sun's core and halo, reddening toward golden hour. At night, stars and the moon (at its real phase) take its place.
 - **Garland Orange / Orange Lit** (`garland-orange`, `garland-orange-lit`): ripe navel oranges, shaded as lit spheres with a pale highlight. Out of season the fruit is small and green.
 - **Garland Leaf Lit / Leaf / Leaf Shade** (`garland-leaf-*`): the citrus leaves, each half lit or shaded across its midrib.
 - **Garland Blossom** (`garland-blossom`): five-petal orange blossom with a gold centre, most of it in March and April.
 
 ### Named Rules
-**The Colour-Lives-Outside Rule.** Hue belongs to the character fields, the sky above and the garland below. The column between them is ink and stone; the orange accent appears only as a ring, caret, underline or selection.
+**The Colour-Lives-Outside Rule.** Hue belongs to the character fields, the record player above and the garland below. The column between them is ink and stone; the orange accent appears only as a ring, caret, underline or selection.
 
-**The Fade-To-Ground Rule.** Faint ink sits close to the page ground, the sky's tail fades into the page behind the masthead (opaque to 70px above the band's foot, then 16%, 6%, gone), and the garland fades out at both ends. Nothing in a field ends on a hard edge. Fades are drawn into the canvas, never a CSS mask: a mask over a canvas that repaints ten times a second flickers in mobile browsers.
+**The Fade-To-Ground Rule.** Faint ink sits close to the page ground, the staff fades out over the last 160px before the right edge, and the garland fades out at both ends. Nothing in a field ends on a hard edge. Fades are drawn into the canvas, never a CSS mask: a mask over a canvas that repaints ten times a second flickers in mobile browsers.
 
 ## Typography
 
@@ -227,7 +229,7 @@ Field colours live in `src/sky/palette.ts`, not in CSS. Every glyph is drawn as 
 
 ## Layout
 
-One centred column, `max-width: calc(40rem + 2 * 24px)`, 24px gutters (20px under 640px). Above it, the sky runs full-bleed: a 300px band (210px on phones) plus a 150px tail that the column overlaps and that fades out behind the masthead. Its grid is the measured mono cell at 9px type and 9px rows. A mono caption sits 10px under the band, justified between the Riverside time and the grove's season (the season half drops below 380px). Below the last section, the garland spans `min(100vw, 1080px)` at 210px tall (160px on phones), centred on the column, with the footer under it.
+One centred column, `max-width: calc(40rem + 2 * 24px)`, 24px gutters (20px under 640px). Above it, the record player's canvas runs full-bleed at 280px (200px on phones); the deck's left edge lines up with the column's text edge and sits on the band's foot, and the staff has the rest of the width. Its grid is the measured mono cell at 9px type and 9px rows. A mono caption sits 4px under the band, justified between the play button ("play · navel grove", the title dropping below 360px) and the Riverside time. Below the last section, the garland spans `min(100vw, 1080px)` at 210px tall (160px on phones), centred on the column, with the footer under it.
 
 Vertical rhythm is generous and uneven on purpose: masthead 28px below the caption, main 36px below the masthead, bio 28px below the identity line, sections 44px apart, footer 96px below the last section. Phones tighten each step by 4 to 8px.
 
@@ -237,7 +239,7 @@ Every interactive line target (nav links, wordmark, back link, post-end links, a
 
 ## Elevation & Depth
 
-The page is flat. Rows, sections, bio and prose sit directly on the ground with no borders or backgrounds; separation is space and hairlines. Depth belongs to the fields: glyph density and colour do the work (a dense, dark ridge against a lighter, sparser sky; lit and shaded halves of each leaf; oranges shaded as spheres).
+The page is flat. Rows, sections, bio and prose sit directly on the ground with no borders or backgrounds; separation is space and hairlines. Depth belongs to the fields: glyph density and colour do the work (a dense, dark record against sparse wood; lit and shaded halves of each leaf; oranges shaded as spheres).
 
 Two things lift, both transient: the theme menu and the avatar's speech bubble.
 
@@ -281,7 +283,7 @@ Paper Surface, a 1px hairline outline, 10px radius, 14px by 16px padding, 13px m
 ### Character Fields (signature)
 Both are canvases, decorative and `aria-hidden`, rendered by `src/ascii/grid.ts`: a scene shades every cell with a colour and an amount of ink; drawing maps ink to the ramp `. : + * x o % # @`, tints the glyph over the page ground, and draws `/ \ | - _` strokes along the outlines of shapes that ask for them (and along stems and leaf midribs). Type is JetBrains Mono 500 at 9px.
 
-- **Sky** (`src/sky/sky.ts`, `AsciiSky.tsx`): every cell is filled. Slow haze and drifting clouds vary the density; the sun is a dense core with a halo; at night, stars (`. + *`, twinkling) and the moon at its real phase. The range is built from overlapping peaks with jagged detail and thins downhill. The sky resolves from noise once per visit (1.4s), then runs at 10fps, pausing when off-screen or hidden and holding still while the page scrolls (redrawing a canvas mid-scroll flickers on phones). Canvases draw at the full device pixel ratio. The caption under it carries the same information as text.
+- **Record player** (`src/vinyl/deck.ts`, `Turntable.tsx`, `tune.ts`): the plinth and the record are outlined (outlines are baked before the arm is drawn, so the arm never grows its own); the arm is a bowed stroke line with a `#` counterweight and `=` headshell, and the start light turns red while playing. Play: the arm swings over in 0.7s and sets down, the platter reaches 33⅓ rpm with an exponential ease, the staff unfurls from the needle and each melody note leaves the needle as it sounds. Pause: the pitch winds down over 1.2s as the platter stops, then the arm lifts. The deck resolves from noise once per visit (1.2s), draws at 24fps while anything moves, holds still while the page scrolls (redrawing a canvas mid-scroll flickers on phones) and is otherwise a still picture. Canvases draw at the full device pixel ratio. The canvas is decorative and hidden from assistive tech; the caption's button (`aria-pressed`) is the control, and a click on the deck does the same.
 - **Garland** (`src/sky/garland.ts`, `Garland.tsx`): a vine of leaves with sprigs that end in hanging oranges or blossom, thinning toward both ends. It is a still picture until the pointer passes: leaves sway near it, and a click on an orange drops it (it falls out of the frame and grows back over about six seconds).
 
 ## Do's and Don'ts
@@ -289,7 +291,7 @@ Both are canvases, decorative and `aria-hidden`, rendered by `src/ascii/grid.ts`
 ### Do:
 - **Do** keep every page in the single 40rem column under the field; new pages get a 26px / 600 page title and rows, not a new layout.
 - **Do** present lists as dotted-leader rows, with dates in mono tabular numerals and detail opening in place.
-- **Do** put new hue into the character field (via `src/sky/palette.ts` slots) and fade anything distant toward the page ground.
+- **Do** put new hue into the character fields (via `src/sky/palette.ts` slots) and fade anything distant toward the page ground.
 - **Do** use the three ink steps (Ink, Ink Soft, Stone Muted) for hierarchy, and keep Stone Faint for strokes only.
 - **Do** give every interactive line a 44px target and a 2px Navel focus ring offset 3px.
 - **Do** draw new icons on the 10-unit grid with a 1.3 round stroke in currentColor.

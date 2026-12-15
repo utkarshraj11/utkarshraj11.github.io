@@ -26,6 +26,24 @@ export function DownArrow({ className }: { className?: string }) {
   );
 }
 
+/** Play the record. */
+export function PlayIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+      <path d="M3 2.2v5.6L7.8 5z" fill="currentColor" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Lift the needle. */
+export function PauseIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+      <path d="M3.3 2.4v5.2M6.7 2.4v5.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** "Back to" links. */
 export function BackArrow({ className }: { className?: string }) {
   return (
