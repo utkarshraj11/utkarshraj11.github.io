@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "build", "src/post-meta.ts"]
+  "include": ["vite.config.ts", "build", "src/post-meta.ts", "src/contributions-meta.ts"]
 }

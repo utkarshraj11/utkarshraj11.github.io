@@ -2,6 +2,7 @@ import { LINKS, PROJECTS, WORK } from "../content";
 import { POSTS, isoDate, prefetchPost } from "../posts";
 import { postHref, Link } from "../router";
 import { Avatar } from "./Avatar";
+import { Contributions } from "./Contributions";
 import { LinkRow, DetailRow, Section } from "./Rows";
 
 /** "08/2021 – 02/2026" → "2021–26"; a single year stays as it is. */
@@ -25,6 +26,7 @@ export function Home() {
           </h1>
           <p className="who-role">Student · Developer · Riverside, CA</p>
         </div>
+        <Contributions />
       </section>
 
       <div className="bio">

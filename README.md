@@ -68,6 +68,7 @@ src/
     Turntable.tsx      the header canvas: platter, arm and staff, 24 fps while playing, still otherwise
     Garland.tsx        the garland canvas: still until the pointer passes; falling oranges
     Home.tsx           avatar + bio, Experience / Projects / Writing
+    Contributions.tsx  the 90-day GitHub graph beside the name
     Rows.tsx           Section, LinkRow ("label ····· note"), DetailRow (opens in place)
     Avatar.tsx         44px avatar with a "what I'm doing now" speech bubble (src/status.ts)
     ThemePicker.tsx    the theme menu (native popover)
@@ -88,6 +89,7 @@ src/
   posts.ts, posts/     blog data and markdown posts
   fonts.css, styles.css
 build/posts-plugin.ts  Vite plugin: markdown → metadata + HTML at build time
+build/contributions-plugin.ts  Vite plugin: GitHub's contribution calendar → last 90 days, at build time
 figures/               sources for interactive figures in public/figures/
 ```
 
@@ -104,6 +106,10 @@ Both are drawn by `src/ascii/grid.ts`. A scene shades every cell of a fine grid 
 - **The notes:** every melody note, as it sounds, leaves the needle as a character note (`@` head, `|` stem, `\` flag for eighths, `o` for long notes) riding a five-line staff that swells with the music's loudness.
 - **Seasons:** the garland has ripe navel oranges November–April, blossom in March and April, and small green fruit in summer.
 - **Motion:** on first load the deck resolves out of flickering noise. While playing it draws at 24 fps, holds still while the page scrolls, and stops drawing when the tab is hidden (the music plays on). Stopped, it is a still picture. The garland only animates while the pointer is moving over it or an orange is falling. With reduced motion the platter does not spin and notes are laid along a still staff.
+
+### GitHub graph
+
+Beside the name, the last 90 days of GitHub contributions, one glyph per day on the site's density ramp (`. + x % @` for GitHub's five levels), weeks as columns. `build/contributions-plugin.ts` fetches the public calendar for the user named in `vite.config.ts` at build time and exposes it as `virtual:contributions`, so visitors never call GitHub. The deploy workflow rebuilds daily to keep it current. If GitHub can't be reached the build warns and the graph is left out. On phones it drops under the name.
 
 ### Status bubble
 

@@ -271,6 +271,9 @@ A nav-styled button reading the current choice ("system", "light", "dark"; a fir
 ### Avatar and Status Bubble
 A 44px circle (portrait, or "UR" initials on Chip Stone). Hover, focus or tap raises a pill speech bubble up and to the right saying what Utkarsh is probably doing by Riverside time, with a small animated mono frame. The two trailing dots and the pill pop in sequence (0, 50, 100ms) on a slight-overshoot curve.
 
+### Contribution Graph
+Beside the name, right-aligned in the identity row: the last 90 days of GitHub contributions as a small character field, one JetBrains Mono glyph per day (`. + x % @` for GitHub's levels 0–4) in a 12 by 11px cell grid, weeks as columns with Sunday on top. Empty days are faint stone; the rest are Garland Leaf mixed over the ground by level (55, 72, 88, 100%), the one place leaf hue enters the column. A mono caption under it gives the total; hovering a day names its count and date. The whole graph links to GitHub. On phones it drops under the name, left-aligned.
+
 ### Inline Links
 Ink, weight 500, a 1px Stone Faint underline offset 4px; the underline turns Navel on hover. Used in bio, prose, intros and detail bodies.
 

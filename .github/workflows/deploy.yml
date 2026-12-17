@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild daily so the home page's 90-day GitHub graph (fetched at build time) stays current.
+  schedule:
+    - cron: '23 9 * * *'
 
 permissions:
   contents: read
