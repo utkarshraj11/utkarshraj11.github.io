@@ -39,6 +39,13 @@ export const WORK = [
 /** Add `url` to a project to link it. `tagline` is the short line shown in the list. */
 export const PROJECTS: ReadonlyArray<{ title: string; tagline: string; body: string; tags: string; url?: string }> = [
   {
+    title: 'BF16 Floating-Point Unit',
+    tagline: 'Native bfloat16 FPU in Verilog RTL',
+    body: 'Co-designed (team of 3, UCR CS220) a native bfloat16 FPU that replaces an OpenCores FP32 unit behind the same interface, cutting area 85% and the clock period from 36 ns to 7.25 ns in Synopsys Design Compiler (SAED32). Verified bit-exact against Python reference models over 1.8M equivalence vectors and gate-level simulation, then ran MNIST inference through the RTL with Verilator at 98.0% accuracy, matching FP32 on every image.',
+    tags: 'verilog · synopsys dc · verilator · python',
+    url: 'https://github.com/utkarshraj11/bf16-fpu-rtl',
+  },
+  {
     title: 'Web Search Engine',
     tagline: 'Crawler, PageRank and BM25 search',
     body: 'A multithreaded, robots.txt-compliant crawler, a PageRank scorer over the link graph, and a Lucene BM25 index served through a Flask search UI.',
