@@ -308,9 +308,23 @@ stage.addEventListener("keydown", (event) => {
 still.addEventListener("change", () => { if (still.matches) touring = false; run(); });
 
 // Embedded in a page: tell the parent how tall the card is, so its iframe can fit it exactly.
-function reportHeight() { if (window.parent !== window) window.parent.postMessage({ type: "figure-height", height: Math.ceil(document.documentElement.scrollHeight) }, "*"); }
+function reportHeight() { if (window.parent !== window) window.parent.postMessage({ type: "figure-height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*"); }
 new ResizeObserver(reportHeight).observe(document.body);
 window.addEventListener("load", reportHeight);
 
 setRate(rateName);
 draw();
+
+// ---------- theme: follow the embedding page (the blog sets data-theme on <html>) ----------
+(function followParentTheme() {
+  let root;
+  try { root = window.parent !== window && window.parent.document.documentElement; } catch { root = null; }
+  if (!root) return;
+  const sync = () => {
+    const t = root.dataset.theme === "light" ? "light" : "dark";
+    document.body.dataset.theme = t;
+    document.documentElement.style.colorScheme = t;
+  };
+  sync();
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+})();

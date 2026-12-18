@@ -335,6 +335,7 @@ const CSS = `
 html:has(body.tb-embed){color-scheme:light}
 body.tb-embed{background:transparent}
 body.tb-embed .iso-page{width:100%;margin:0;padding:1px 1px 2px}
+body.tb-embed .iso-figure{margin:0}
 `;
 
 const caption =
