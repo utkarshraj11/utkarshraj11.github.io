@@ -36,14 +36,22 @@ export const WORK = [
   },
 ];
 
-/** Add `url` to a project to link it. `tagline` is the short line shown in the list. */
-export const PROJECTS: ReadonlyArray<{ title: string; tagline: string; body: string; tags: string; url?: string }> = [
+/** `tagline` is the short line shown in the list. `code` (repo) and `site` (live site) are optional; each shows as a link only if set. */
+export const PROJECTS: ReadonlyArray<{ title: string; tagline: string; body: string; tags: string; code?: string; site?: string }> = [
   {
     title: 'BF16 Floating-Point Unit',
     tagline: 'Native bfloat16 FPU in Verilog RTL',
     body: 'Co-designed (team of 3, UCR CS220) a native bfloat16 FPU that replaces an OpenCores FP32 unit behind the same interface, cutting area 85% and the clock period from 36 ns to 7.25 ns in Synopsys Design Compiler (SAED32). Verified bit-exact against Python reference models over 1.8M equivalence vectors and gate-level simulation, then ran MNIST inference through the RTL with Verilator at 98.0% accuracy, matching FP32 on every image.',
     tags: 'verilog · synopsys dc · verilator · python',
-    url: 'https://github.com/utkarshraj11/bf16-fpu-rtl',
+    code: 'https://github.com/utkarshraj11/bf16-fpu-rtl',
+  },
+  {
+    title: 'Slice by Slice',
+    tagline: 'Isometric 3D pizza map of NYC and Hoboken',
+    body: 'An interactive 3D map of 13 pizzerias across Hoboken, Manhattan and Brooklyn, drawn entirely from code in three.js with no 3D model files. Storefront rows are modelled on public building records and street photos, with pixel-art and hand-drawn sketch styles in day, dusk or night, and a shareable link for every place.',
+    tags: 'typescript · react · three.js · vite',
+    code: 'https://github.com/utkarshraj11/slicebyslice',
+    site: 'https://utkarshraj11.github.io/slicebyslice/',
   },
   {
     title: 'Web Search Engine',

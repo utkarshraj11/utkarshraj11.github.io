@@ -3,6 +3,7 @@ import { POSTS, isoDate, prefetchPost } from "../posts";
 import { postHref, Link } from "../router";
 import { Avatar } from "./Avatar";
 import { Contributions } from "./Contributions";
+import { OutArrow } from "./Icons";
 import { LinkRow, DetailRow, Section } from "./Rows";
 
 /** "08/2021 – 02/2026" → "2021–26"; a single year stays as it is. */
@@ -78,11 +79,20 @@ export function Home() {
           <DetailRow key={p.title} label={p.title} note={p.tagline}>
             <p>{p.body}</p>
             <p className="detail-meta">{p.tags}</p>
-            {p.url && (
-              <p>
-                <a href={p.url} {...ext}>
-                  Open {p.title}
-                </a>
+            {(p.code || p.site) && (
+              <p className="detail-links">
+                {p.code && (
+                  <a href={p.code} aria-label={`Code for ${p.title}`} {...ext}>
+                    Code
+                    <OutArrow />
+                  </a>
+                )}
+                {p.site && (
+                  <a href={p.site} aria-label={`Website for ${p.title}`} {...ext}>
+                    Website
+                    <OutArrow />
+                  </a>
+                )}
               </p>
             )}
           </DetailRow>

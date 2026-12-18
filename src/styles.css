@@ -504,6 +504,8 @@ a { color: inherit; }
 .detail-body p { margin: 0; text-wrap: pretty; }
 .detail-body p + p { margin-top: 8px; }
 .detail-meta { font: 400 12px / 1.6 var(--mono); color: var(--muted); }
+.detail-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.detail-links svg { margin-left: 5px; color: var(--muted); }
 
 /* ---------- blog ---------- */
 
