@@ -55,8 +55,8 @@ export const PROJECTS: ReadonlyArray<{ title: string; tagline: string; body: str
   },
   {
     title: 'Slice by Slice',
-    tagline: 'Isometric 3D pizza map of NYC and Hoboken',
-    body: 'An interactive 3D map of 13 pizzerias across Hoboken, Manhattan and Brooklyn, drawn entirely from code in three.js with no 3D model files. Storefront rows are modelled on public building records and street photos, with pixel-art and hand-drawn sketch styles in day, dusk or night, and a shareable link for every place.',
+    tagline: 'Realistic 3D pizza map of NYC and Hoboken',
+    body: 'An interactive 3D map of 13 pizzerias across Hoboken, Manhattan and Brooklyn, seen from the air and built from code in three.js with no 3D model files. Each storefront stands on its real street, modelled on public building records and street photos, and clouds cover the parts of the map with no pizzeria. See it by day or at dusk, step inside one shop, or share a link to any place.',
     tags: 'typescript · react · three.js · vite',
     code: 'https://github.com/utkarshraj11/slicebyslice',
     site: 'https://utkarshraj11.github.io/slicebyslice/',
